@@ -28,6 +28,8 @@ The bounded search did not establish an identical complete workflow. It cannot e
 - **Boundary:** A free useful tool is an existing marketing mechanism. Demandweft adds an explicit buyer uncertainty, a delivered instrument, separate customer and commercial outcomes, and optional recipient value as one contract.
 - **Avoid claiming:** First skill to build free tools, provide value before purchase, or connect utility to acquisition.
 
+The same repository's CRO workflow examines the promise, objections, action and friction along an existing route. The A/B workflow covers how responses to an optional feature can change who enters a comparison. These two files were checked on 2026-11-30. [CRO](https://github.com/coreyhaines31/marketingskills/blob/2bf95edb4ebd37198ab7fd18b99ba95c2145ec64/skills/cro/SKILL.md) · [A/B Testing](https://github.com/coreyhaines31/marketingskills/blob/2bf95edb4ebd37198ab7fd18b99ba95c2145ec64/skills/ab-testing/SKILL.md)
+
 ### 2. Evidence and low-cost demand experiments
 
 [highstat: product-opportunity](https://github.com/highstat/product-opportunity)

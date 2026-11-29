@@ -39,6 +39,14 @@ For experiments, preserve original assignment and consistent eligibility rules. 
 
 Sharing and group coordination can create interference between people. Do not feed a network or cluster experiment to the independent-person calculator as if every recipient were independently assigned. Use an appropriate design and method, or report scoped descriptive evidence.
 
+## Compare an optional proof tool
+
+Use all eligible assigned people to estimate the effect of offering an optional tool. To study a narrower group, define eligibility in advance using a condition that is determined before anyone sees the variant and cannot be changed by it. Verify that both arms capture this condition under the same rule. Keep everyone who qualifies in the denominator of their assigned arm. When no comparable eligibility condition can be verified, keep the assigned-arm comparison and report tool use as descriptive evidence.
+
+For example, both arms could log entry to the same pricing step before showing a calculator or the control screen. Prefer that common entry to a calculator click, which can only happen in one arm. In a synthetic comparison where each arm has 10 orders among 100 assigned people, the assigned-arm result is 10% in each arm. Finding that 5 of 20 calculator users placed orders describes those users. It does not show that the calculator raised conversion to 25%.
+
+This distinction builds on the peer workflow for optional elements, reviewed on 2026-11-30. [Corey Haines, A/B Testing](https://github.com/coreyhaines31/marketingskills/blob/2bf95edb4ebd37198ab7fd18b99ba95c2145ec64/skills/ab-testing/SKILL.md#opt-in-elements-measure-the-exposed-group)
+
 ## Verify the observation path
 
 Before exposure, exercise one ordinary completion, a genuine non-fit, an incomplete or invalid attempt, and any enabled recipient route. Verify the event or record actually appears in the intended permitted destination and keeps its correct definition. Do not call a mock handler or console print a working production analytics connection.

@@ -45,6 +45,8 @@ Choose the observation unit and denominator before proposing a metric. People, v
 
 Use permitted first-party material first: actual customer questions, support requests, sales objections, product behavior, interviews, or observed abandoned steps. Search externally only to resolve a concrete gap. Keep a dated evidence ledger with scope and counterevidence. Without customer evidence, label the barrier a hypothesis; simulated personas can challenge it but cannot establish demand.
 
+For weak conversion, trace the route from the current promise through the intended action to its result. Find the first evidenced breakdown. If the action fails, the offer is unavailable, or the terms contradict the promise, address the underlying problem within scope before adding new proof. If the route works but buyers still face a decision question, take that question forward.
+
 Select a question by consequence, evidence, reachable audience, and learning cost. State why it matters without a universal friction or virality score.
 
 ### 3. Choose one useful proof
@@ -67,7 +69,7 @@ Prepare only the needed distribution copy: a clear invitation, suitable audience
 
 Choose `none`, `adapt`, `coordinate`, or `challenge`. Read the corresponding mechanism guidance before building it. Name sender and recipient benefits separately; permit the original user to finish without sharing. Specify which fields travel, what the recipient can change, and how their action creates value. A share click is neither a delivered invitation nor a new customer.
 
-Read [instrumentation.md](references/instrumentation.md) when adding or defining measurement. Use the least invasive record that answers the declared question. Verify the observation path before exposure; person-level linkage or new third-party tracking needs a valid purpose and authorization.
+Read [instrumentation.md](references/instrumentation.md) when defining measurement, including how to compare an optional proof tool without selecting people based on their response to a variant. Use the least invasive record that answers the declared question. Verify the observation path before exposure; person-level linkage or new third-party tracking needs a valid purpose and authorization.
 
 ### 6. Precommit and interpret learning
 
