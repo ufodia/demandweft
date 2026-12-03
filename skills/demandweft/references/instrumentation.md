@@ -47,6 +47,12 @@ For example, both arms could log entry to the same pricing step before showing a
 
 This distinction builds on the peer workflow for optional elements, reviewed on 2026-11-30. [Corey Haines, A/B Testing](https://github.com/coreyhaines31/marketingskills/blob/2bf95edb4ebd37198ab7fd18b99ba95c2145ec64/skills/ab-testing/SKILL.md#opt-in-elements-measure-the-exposed-group)
 
+## Follow up on editable or exported results
+
+For an editable decision aid, define in advance which action demonstrates the buyer's decision and how long you will follow up. Keep the planned denominator and count each eligible unit once. Use permitted records to verify the decision and the revision the buyer acted on. Edits, saves, and exports show activity. Record abandonment only when the full follow-up window was observable and ended without a decision. If follow-through after an export is outside your coverage, record the outcome as unknown.
+
+In a synthetic seven-day pilot with ten eligible buying briefs, buyers approved three reviewed revisions and explicitly declined two briefs. Two fully observed windows ended without a decision, and three briefs were exported with no later outcome visible. Report three verified approvals out of ten, two declines, two abandonments, and three unknowns. Record any qualified business outcome separately. [Editable-output event guidance](https://github.com/magnus919/agent-skills/blob/62effe6a354a41eb9352905dce21b592ac7e037d/product-analytics-and-measurement/references/editable-output-events.md#worked-example-synthetic-support-drafts) · [Experiment readout example](https://github.com/magnus919/agent-skills/blob/62effe6a354a41eb9352905dce21b592ac7e037d/product-experimentation/references/experiment-readout.md#worked-example-a-lower-edit-rate-during-higher-abandonment)
+
 ## Verify the observation path
 
 Before exposure, exercise one ordinary completion, a genuine non-fit, an incomplete or invalid attempt, and any enabled recipient route. Verify the event or record actually appears in the intended permitted destination and keeps its correct definition. Do not call a mock handler or console print a working production analytics connection.
