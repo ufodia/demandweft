@@ -53,6 +53,14 @@ For an editable decision aid, define in advance which action demonstrates the bu
 
 In a synthetic seven-day pilot with ten eligible buying briefs, buyers approved three reviewed revisions and explicitly declined two briefs. Two fully observed windows ended without a decision, and three briefs were exported with no later outcome visible. Report three verified approvals out of ten, two declines, two abandonments, and three unknowns. Record any qualified business outcome separately. [Editable-output event guidance](https://github.com/magnus919/agent-skills/blob/62effe6a354a41eb9352905dce21b592ac7e037d/product-analytics-and-measurement/references/editable-output-events.md#worked-example-synthetic-support-drafts) · [Experiment readout example](https://github.com/magnus919/agent-skills/blob/62effe6a354a41eb9352905dce21b592ac7e037d/product-experimentation/references/experiment-readout.md#worked-example-a-lower-edit-rate-during-higher-abandonment)
 
+## Review where demo buyers came from and why they acted
+
+Use this check when a sales-assisted demo informs a channel or messaging decision. In permitted records, retain tracked touches, the respondent's account of first discovery, and what prompted the search now as distinct observations. Preserve the original answer when assigning a channel label. Attribute an answer to its respondent when known, including when several people represent one buying account.
+
+Define a dated cohort of requests or accounts and deduplicate on that unit. Show the number with reported discovery and the number still unknown alongside tracked touch counts. Report qualified outcomes for their declared denominator and follow-up window. Investigate disagreements before changing a source label or recommending a channel change. Causal channel credit requires separate evidence.
+
+In a synthetic cohort of three demo requests, all three have a direct booking visit. One buyer recalls a peer recommendation and is approaching renewal. Another recalls a podcast and recently lost access to an export. One supplies neither answer. Two requests qualify by the follow-up date, including the request whose discovery is unknown. Report direct booking visits as 3/3, discovery coverage as 2/3 with one unknown, and qualified requests as 2/3. The buying triggers can inform the next demo or copy review. [Corey Haines, B2B demo attribution](https://github.com/coreyhaines31/marketingskills/blob/6ac22b22b5d3a3b5719c0f4d1b02593e10f8983e/skills/attribution/references/demo-attribution.md)
+
 ## Verify the observation path
 
 Before exposure, exercise one ordinary completion, a genuine non-fit, an incomplete or invalid attempt, and any enabled recipient route. Verify the event or record actually appears in the intended permitted destination and keeps its correct definition. Do not call a mock handler or console print a working production analytics connection.
