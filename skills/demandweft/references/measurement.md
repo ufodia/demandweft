@@ -28,6 +28,14 @@ Define what triggers each guardrail, where and when it will be observed, and wha
 
 A handful of interviews can refine a buying question but cannot support a precise lift claim. A useful inexpensive asset may reasonably remain while evidence accumulates.
 
+### Verify each combination in a factorial test
+
+When a test is meant to estimate effects of multiple factors, define the levels of each factor and the elements that stay fixed. Reuse the same copy or asset for a level wherever it appears. Before exposure, inspect each rendered combination under matching conditions for extra changes in claims, offers, or layout. A valid design can still show an interaction, where the effect of one factor depends on the level of another.
+
+If an extra change reaches participants, retain the counts for each delivered combination. Flag comparisons that mix the extra change with a planned factor and describe what those combinations actually contained. Keep unaffected comparisons available where the assignment and measurement support them. Use analysis suited to the factorial design.
+
+In a synthetic headline × image test, both plain-image variants convert 10 of 100 visitors. With a chart, the short headline converts 12 of 100 and the long headline converts 27 of 100. Only the long-headline chart variant includes a discount callout. Across images, the apparent 7.5-percentage-point headline difference includes that callout. The headline comparison within the plain-image variants and the image comparison within the short-headline variants are still interpretable under valid assignment and measurement. [Corey Haines, A/B Testing](https://github.com/coreyhaines31/marketingskills/blob/c649eb2177f4c0b00537f44ae49584013108ef8e/skills/ab-testing/SKILL.md#designing-variants)
+
 ## Economics
 
 Use contribution per defined success, not gross revenue or speculative lifetime value. Include relevant variable fulfillment, discounts, refunds, paid API calls, and support work. Label assumptions and unknown costs.
