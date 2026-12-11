@@ -57,7 +57,7 @@ When a machine-readable plan helps, read [contract-schema.md](references/contrac
 
 ### 4. Build and check the artifact
 
-Read [building.md](references/building.md) before changing a product or creating an instrument. Use the existing calculation or service layer instead of an imitation where possible. With code access, preserve unrelated behavior and run checks suited to the change. Without code access, deliver a complete local prototype, worksheet, or manual experience with an actual output; label simulated services. Match the existing stack and avoid adding a paid service merely for a demo.
+Read [building.md](references/building.md) before changing a product, creating an instrument, or preparing a recorded demonstration as buying proof. Use the existing calculation or service layer instead of an imitation where possible. With code access, preserve unrelated behavior and run checks suited to the change. Without code access, deliver a complete local prototype, worksheet, or manual experience with an actual output; label simulated services. Match the existing stack and avoid adding a paid service merely for a demo.
 
 Exercise an ordinary fit case, non-fit case, missing/invalid input, and relevant privacy or cost boundary. Check narrow screens and keyboard behavior for interactive artifacts. For AI output, inspect actual task acceptance and state nondeterminism. A result rendered, code passing, or AI enthusiasm does not establish customer value.
 

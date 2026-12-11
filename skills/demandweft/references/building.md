@@ -64,6 +64,10 @@ Run meaningful checks appropriate to the artifact:
 - Check narrow-screen and keyboard behavior for interactive assets.
 - Distinguish real functionality from simulated integrations.
 
+When a recorded clip is the requested buying proof, exercise the action in the test artifact and wait for observable completion. Reopen or reload the state when the claim depends on persistence. Play the exact exported clip at its intended viewing size. Check that a viewer can follow the action and read its outcome. Record the time range that shows the result and label any simulated state where it appears. Restore a missing passage or limit the claim to what the clip supports. [Corey Haines, product demo recording](https://github.com/coreyhaines31/marketingskills/blob/39e26e71ba501f2ae181fefb2381a26605d7f419/skills/video/references/product-demo-recording.md#4-script-the-flow-as-steps)
+
+In a synthetic schedule demo, the new selection appears while saving is still pending. A cut ending at 00:01.8 omits the saved confirmation. A revised cut shows the confirmation from 00:02.3 through 00:03.7. Record the separate reload check if the demo claims the schedule survives reopening.
+
 Record artifact/version, commands or actions, and observed results. Correct code validates implementation; it does not establish demand, sales lift, trust, or virality.
 
 Version the contract when the audience, offer, key claim, intervention, primary outcome, or design changes. Preserve unrelated work. A typo correction usually requires no new marketing experiment; a new promise or price can.
