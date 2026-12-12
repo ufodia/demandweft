@@ -42,9 +42,17 @@ def count_answer(row, hosts, path, counts):
     if not isinstance(row["citations"], list):
         raise ValueError(f"{path}.citations must be an array")
     judgments = set()
+    review = []
     for index, citation in enumerate(row["citations"]):
         check_citation(citation, hosts, f"{path}.citations[{index}]")
         judgments.add(citation["support"])
+        if citation["support"] != "supported":
+            review.append({
+                "run_id": row["id"],
+                "citation_index": index,
+                "brand": row["brand"],
+                "support": citation["support"],
+            })
 
     counts["answered"] += 1
     counts["mentioned"] += row["brand"] != "absent"
@@ -53,6 +61,7 @@ def count_answer(row, hosts, path, counts):
     # A response can back one claim and misstate another. Keep both signals.
     for kind in judgments:
         counts[kind] += 1
+    return review
 
 
 def summarize(data):
@@ -74,6 +83,7 @@ def summarize(data):
 
     seen = set()
     groups = defaultdict(Counter)
+    review = []
     for index, row in enumerate(data["runs"]):
         path = f"runs[{index}]"
         if not isinstance(row, dict):
@@ -89,13 +99,14 @@ def summarize(data):
         key = tuple(text(row[name], f"{path}.{name}") for name in GROUP)
         counts = groups[key]
         if status == "answered":
-            count_answer(row, hosts, path, counts)
+            review.extend(count_answer(row, hosts, path, counts))
         else:
             text(row["reason"], f"{path}.reason")
             counts[status] += 1
 
     report = {key: value for key, value in data.items() if key != "runs"}
     report["interpretation"] = "demo_only" if data["data_kind"] == "synthetic" else "reviewer_labels_only"
+    report["review"] = review
     report["groups"] = []
     for key, counts in sorted(groups.items()):
         answered = counts["answered"]

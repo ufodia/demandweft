@@ -38,6 +38,15 @@ class CitationAuditTests(unittest.TestCase):
         self.assertEqual(first["failed"], 1)
         self.assertEqual(first["answers"]["cited"]["rate"], 0.5)
 
+    def test_review_points_back_to_exact_claim_even_on_a_repeated_url(self):
+        self.runs[0]["citations"].reverse()
+        report = audit.summarize(self.data)
+        self.assertEqual(report["review"], [
+            {"run_id": "answer-a", "citation_index": 1, "brand": "recommended", "support": "unsupported"},
+            {"run_id": "answer-c", "citation_index": 0, "brand": "absent", "support": "unverified"},
+        ])
+        self.assertNotIn(self.runs[0]["citations"][1]["evidence"], json.dumps(report))
+
     def test_locale_and_prompt_are_separate_groups(self):
         self.runs.append(dict(self.runs[1], id="english", locale="en-US"))
         self.runs.append(dict(self.runs[1], id="shortlist", prompt="Which one is fastest?"))
