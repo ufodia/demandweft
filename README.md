@@ -106,9 +106,18 @@ and costs before interpreting results. Recommend a bounded follow-up, revision,
 stop, or inconclusive result; preserve earlier negative evidence.
 ```
 
+**Audit AI search answers**
+
+```text
+Use $demandweft to check our public plan limits against these saved ChatGPT,
+Gemini and Perplexity answers. Identify where cited pages support the claim,
+where the product was recommended, and which buyer question to fix first.
+Prepare a revised passage and a repeatable baseline for review.
+```
+
 ## Verify the package
 
-The two production helpers use Python 3.9+ and the standard library. They read local JSON, print JSON, and do not call the network or modify the supplied input. Their output is a structural or arithmetic aid—not evidence that claims are true, tracking is valid, an experiment is causal, or a result is profitable.
+The helpers use Python 3.9+ and the standard library. They read local JSON and print JSON without network access or input changes. Review the underlying sources before treating declarations as evidence.
 
 Run from the release root, the directory containing this README:
 
@@ -117,6 +126,7 @@ Run from the release root, the directory containing this README:
 ```powershell
 py -3 -B skills\demandweft\scripts\validate_contract.py skills\demandweft\assets\contract.example.json
 py -3 -B skills\demandweft\scripts\experiment_math.py skills\demandweft\assets\experiment.synthetic.json
+py -3 -B skills\demandweft\scripts\citation_audit.py skills\demandweft\assets\citations.synthetic.json
 py -3 -B -m unittest discover -s skills\demandweft\scripts -p "test_*.py" -v
 py -3 -B tools\verify_release.py
 ```
@@ -126,6 +136,7 @@ py -3 -B tools\verify_release.py
 ```sh
 python3 -B skills/demandweft/scripts/validate_contract.py skills/demandweft/assets/contract.example.json
 python3 -B skills/demandweft/scripts/experiment_math.py skills/demandweft/assets/experiment.synthetic.json
+python3 -B skills/demandweft/scripts/citation_audit.py skills/demandweft/assets/citations.synthetic.json
 python3 -B -m unittest discover -s skills/demandweft/scripts -p 'test_*.py' -v
 python3 -B tools/verify_release.py
 ```
@@ -143,6 +154,7 @@ For a Windows clone created before the repository pinned LF line endings, use a 
 | Choosing an intervention | [Mechanisms](skills/demandweft/references/mechanisms.md) |
 | Building the artifact | [Build guide](skills/demandweft/references/building.md) |
 | Defining observations | [Instrumentation](skills/demandweft/references/instrumentation.md) |
+| Improving AI search answers and measuring citations | [AI search guide](skills/demandweft/references/ai-search.md) and [synthetic observations](skills/demandweft/assets/citations.synthetic.json) |
 | Setting or interpreting a test | [Measurement](skills/demandweft/references/measurement.md) and [experiment math](skills/demandweft/references/experiment-math.md) |
 | Writing a machine-readable contract | [Contract schema](skills/demandweft/references/contract-schema.md) and [example](skills/demandweft/assets/contract.example.json) |
 | Preserving learning across iterations | [Learning record template](skills/demandweft/assets/learning-record.template.md) |

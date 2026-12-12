@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "data_kind": "synthetic",
+  "date": "2026-12-01",
+  "target": "Fictional Atlas",
+  "hosts": ["atlas.example"],
+  "runs": [
+    {
+      "id": "answer-a", "engine": "ChatGPT Search", "locale": "en-GB",
+      "prompt": "Which tool can import 500 rows free?",
+      "status": "answered", "brand": "recommended",
+      "citations": [
+        {
+          "url": "https://atlas.example/plans", "claim": "Free import accepts 500 rows.",
+          "support": "unsupported", "evidence": "Plan table, Free column limits imports to 100 rows."
+        },
+        {
+          "url": "https://atlas.example/plans", "claim": "CSV is accepted.",
+          "support": "supported", "evidence": "Plan table, Free column lists CSV import."
+        }
+      ]
+    },
+    {
+      "id": "answer-b", "engine": "ChatGPT Search", "locale": "en-GB",
+      "prompt": "Which tool can import 500 rows free?",
+      "status": "answered", "brand": "mentioned", "citations": []
+    },
+    {
+      "id": "answer-c", "engine": "Gemini", "locale": "en-GB",
+      "prompt": "Which tool can import 500 rows free?",
+      "status": "answered", "brand": "absent",
+      "citations": [
+        {
+          "url": "https://atlas.example/guide", "claim": "An alternative accepts 500 rows.",
+          "support": "unverified", "evidence": "Linked guide was unavailable during review."
+        }
+      ]
+    },
+    {
+      "id": "attempt-d", "engine": "Perplexity", "locale": "en-GB",
+      "prompt": "Which tool can import 500 rows free?",
+      "status": "skipped", "reason": "No authorized session."
+    }
+  ]
+}

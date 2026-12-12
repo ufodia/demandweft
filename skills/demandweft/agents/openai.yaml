@@ -1,6 +1,6 @@
 interface:
   display_name: "Demandweft"
-  short_description: "Build useful proof and measure real customer outcomes"
+  short_description: "Build buyer proof, audit AI citations and measure outcomes"
   default_prompt: "Use $demandweft to build a useful proof experience and assess customer, business, and recipient outcomes separately."
   icon_small: "./assets/icon.svg"
   icon_large: "./assets/icon.svg"

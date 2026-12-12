@@ -1,0 +1,46 @@
+# AI search visibility for buying questions
+
+Start with a question that could change a purchase. Pin the correct answer to product behavior, terms, geography, plan and effective date. Keep a record of any conflicting sources. When evidence is missing, identify what would settle the question before drafting a factual answer. For a single page rewrite, use the page checks below and supply the revised passage. Add a measurement run when the task calls for it.
+
+## Put the answer where a buyer can verify it
+
+1. Find the intended public URL and follow its real navigation path. Check the final HTTP response, redirects, canonical destination, crawler access, indexing and snippet directives. Compare the initial HTML with the rendered text and links. Record whether the answer depends on scripts, interaction, login, an image or a third-party embed. Confirm index status from authorized inspection data if available. Record unknowns explicitly.
+2. Put the decision, unit, limits and exceptions together under a descriptive heading. Give each material claim a visible source or a reproducible demonstration. Use a stable link to the relevant section. Resolve conflicting public copies and keep any structured data consistent with the visible text. Respect intentionally restricted pages and existing crawl policies. Obtain separate authorization for access, policy or publication changes.
+3. Test extraction by reading just the heading, passage and supporting link without the surrounding page. Can a reviewer identify the product, decide both a fit and a non-fit, and state what remains unknown? Compare against the actual offer again after rendering. Keep necessary qualifications beside the number in narrow layouts and translated versions.
+
+For example, replace a vague “free CSV import” claim only after checking the actual limit. A synthetic answer might read “Atlas Free accepts up to 100 rows per CSV import. A 500-row file exceeds the free limit.” Verify the limit with 100 and 101 rows. If the price page already says this and an engine still recommends Free for 500 rows, log an answer error and check its linked source and date before proposing a site edit.
+
+## Check the platform actually in scope
+
+| Surface | Evidence to inspect |
+| --- | --- |
+| ChatGPT Search | Check `OAI-SearchBot` access. `GPTBot` covers model training and `ChatGPT-User` represents user-initiated activity. [OpenAI crawler guide](https://developers.openai.com/api/docs/bots) |
+| Google Search AI features | Check index inclusion and eligibility for a search snippet. Google requires no special AI markup or `llms.txt` for this. [Search Central guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) |
+| Gemini Apps | Inspect each surfaced link in context. A related link can point to material relevant to the topic without supporting the specific sentence. [Gemini source display](https://support.google.com/gemini/answer/14143489?hl=en) |
+| Perplexity | Distinguish search discovery by `PerplexityBot` from a request initiated through `Perplexity-User`. [Perplexity crawler guide](https://docs.perplexity.ai/docs/resources/perplexity-crawlers) |
+
+Recheck the official guides for changing behavior. Successful page access alone leaves actual retrieval and citation unknown.
+
+## Establish and replay a baseline
+
+Use authorized, redacted answer captures. Select a bounded set of real buyer questions and record the exact wording, branded or unbranded intent, engine and mode, locale, date, surface version if visible, and planned repeat count. Keep fresh sessions separate from follow-ups. Preserve misses and failures. Without access, supply the question set and evidence gaps. Avoid sending customer material to a search provider or starting a paid run without authorization.
+
+For each completed answer, record whether it names the target and whether it explicitly recommends the target for the requested use. Identify the material claim attached to each citation. Inspect the actual destination, its publication context and the passage supporting or contradicting that claim. Track unrelated source lists separately. For a competitor comparison, review the same captures for each target and compare the cited evidence and buyer fit. A publisher's page may back a recommendation for a rival.
+
+### Offline summary
+
+Adapt the [synthetic log](../assets/citations.synthetic.json) for one target and snapshot day. Keep captures and review notes in authorized project storage and use each run ID as a pointer. From the skill directory, run the following command with Python 3.9+.
+
+```sh
+python3 -B scripts/citation_audit.py assets/citations.synthetic.json
+```
+
+- Use `schema_version` 1, `data_kind` of `observed` or `synthetic`, ISO `date` (YYYY-MM-DD), `target`, and `hosts` listing exact lowercase ASCII hostnames you verified belong to that target. Include relevant subdomains explicitly.
+- Every run needs a unique `id`, `engine` including mode, `locale`, `prompt` and `status`. For `failed` or `skipped` supply a `reason`. For `answered`, supply `brand` (`absent`, `mentioned`, `recommended`) and `citations`, an empty array when no target page is cited. A completed answer omitting the target still counts.
+- For each target citation and material claim pair, include the public HTTP(S) `url` without credentials or port, `claim`, `support` and `evidence`. Use `supported` when the page backs the claim including its qualifiers, `unsupported` when the inspected source contradicts or fails to substantiate it, and `unverified` when the check is incomplete. Record the source anchor and reason or the specific obstacle. Strip sensitive URL parameters. Record redirects and third-party sources in your review notes.
+
+The helper validates the log and counts reviewer labels offline. It cannot establish source ownership, truth or completeness. Each rate uses all answered runs for the exact engine, locale and prompt. A recommendation includes a mention. Each answer counts at most once per metric, even when the same URL appears twice. Support categories can overlap across claims. The fixture has two ChatGPT Search answers, two mentions, one recommendation and one cited answer containing both a supported and an unsupported claim. The skipped Perplexity group has null rates. Exit `0` means summarized, `2` invalid input. The UTF-8 JSON limit is 2 MiB.
+
+Deliver the highest-consequence discrepancy, linked evidence, smallest warranted correction and a matched recheck. Repeat the same prompts, settings and planned attempts after an authorized update, reporting coverage changes and any model or source drift. Treat these as sampled observations. Verify qualified referrals and business outcomes independently before claiming commercial impact.
+
+Method influences include [Corey Haines's AI SEO skill](https://github.com/coreyhaines31/marketingskills/blob/d9fcfab83f6fe2dc3e365f8bb1466b010316518f/skills/ai-seo/SKILL.md) and [Illyism's reporting workflow](https://github.com/Illyism/seo-skills/blob/8611e46c9252823953d743c0ba5dc55e9d8c4649/seo/ai-seo-report/SKILL.md), both MIT-licensed. The review method, fixture and offline helper here are original.

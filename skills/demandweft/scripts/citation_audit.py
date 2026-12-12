@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Summarize reviewed AI answers without fetching pages or inferring support."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from collections import Counter, defaultdict
+from datetime import date
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from experiment_math import enum, integer, object_keys, parse_json
+
+
+MAX_BYTES = 2 * 1024 * 1024
+HOST = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+GROUP = ("engine", "locale", "prompt")
+SUPPORT = ("supported", "unsupported", "unverified")
+
+
+def text(value, name):
+    if not isinstance(value, str) or not value.strip() or value != value.strip():
+        raise ValueError(f"{name} needs nonempty text with no outer whitespace")
+    return value
+
+
+def check_citation(item, hosts, path):
+    object_keys(item, {"url", "claim", "support", "evidence"}, path)
+    text(item["claim"], f"{path}.claim")
+    text(item["evidence"], f"{path}.evidence")
+    enum(item["support"], SUPPORT, f"{path}.support")
+    url = text(item["url"], f"{path}.url")
+    parts = urlsplit(url)
+    if (parts.scheme not in ("https", "http") or parts.netloc.lower() not in hosts
+            or any(ch.isspace() or ord(ch) < 32 or ch == "\\" for ch in url)):
+        raise ValueError(f"{path}.url must be HTTP(S) on an exact target host without credentials or port")
+
+
+def count_answer(row, hosts, path, counts):
+    enum(row["brand"], ("absent", "mentioned", "recommended"), f"{path}.brand")
+    if not isinstance(row["citations"], list):
+        raise ValueError(f"{path}.citations must be an array")
+    judgments = set()
+    for index, citation in enumerate(row["citations"]):
+        check_citation(citation, hosts, f"{path}.citations[{index}]")
+        judgments.add(citation["support"])
+
+    counts["answered"] += 1
+    counts["mentioned"] += row["brand"] != "absent"
+    counts["recommended"] += row["brand"] == "recommended"
+    counts["cited"] += bool(judgments)
+    # A response can back one claim and misstate another. Keep both signals.
+    for kind in judgments:
+        counts[kind] += 1
+
+
+def summarize(data):
+    object_keys(data, {"schema_version", "data_kind", "date", "target", "hosts", "runs"}, "input")
+    integer(data["schema_version"], 1, 1, "schema_version")
+    enum(data["data_kind"], ("synthetic", "observed"), "data_kind")
+    text(data["target"], "target")
+    when = text(data["date"], "date")
+    if date.fromisoformat(when).isoformat() != when:
+        raise ValueError("date must use YYYY-MM-DD")
+    hosts = data["hosts"]
+    if not isinstance(hosts, list) or not hosts:
+        raise ValueError("hosts must be a nonempty array")
+    for host in hosts:
+        if not all(HOST.fullmatch(label) for label in text(host, "host").split(".")):
+            raise ValueError("use lowercase ASCII hostnames")
+    if not isinstance(data["runs"], list) or not data["runs"]:
+        raise ValueError("runs must be a nonempty array")
+
+    seen = set()
+    groups = defaultdict(Counter)
+    for index, row in enumerate(data["runs"]):
+        path = f"runs[{index}]"
+        if not isinstance(row, dict):
+            raise ValueError(f"{path} must be an object")
+        status = row.get("status")
+        enum(status, ("answered", "skipped", "failed"), f"{path}.status")
+        fields = {"brand", "citations"} if status == "answered" else {"reason"}
+        object_keys(row, {"id", "status", *GROUP} | fields, path)
+        run_id = text(row["id"], f"{path}.id")
+        if run_id in seen:
+            raise ValueError(f"{path}.id duplicates an earlier run")
+        seen.add(run_id)
+        key = tuple(text(row[name], f"{path}.{name}") for name in GROUP)
+        counts = groups[key]
+        if status == "answered":
+            count_answer(row, hosts, path, counts)
+        else:
+            text(row["reason"], f"{path}.reason")
+            counts[status] += 1
+
+    report = {key: value for key, value in data.items() if key != "runs"}
+    report["interpretation"] = "demo_only" if data["data_kind"] == "synthetic" else "reviewer_labels_only"
+    report["groups"] = []
+    for key, counts in sorted(groups.items()):
+        answered = counts["answered"]
+        group = dict(zip(GROUP, key))
+        for status in ("answered", "failed", "skipped"):
+            group[status] = counts[status]
+        group["answers"] = {
+            metric: {"count": counts[metric], "rate": counts[metric] / answered if answered else None}
+            for metric in ("mentioned", "recommended", "cited", *SUPPORT)
+        }
+        report["groups"].append(group)
+    return report
+
+
+def main():
+    try:
+        if len(sys.argv) != 2:
+            raise ValueError("usage: citation_audit.py INPUT.json")
+        with Path(sys.argv[1]).open("rb") as stream:
+            raw = stream.read(MAX_BYTES + 1)
+        if len(raw) > MAX_BYTES:
+            raise ValueError("input exceeds 2 MiB")
+        result = summarize(parse_json(raw.decode("utf-8-sig")))
+    except (OSError, ValueError) as exc:
+        print(json.dumps({"error": str(exc)}))
+        return 2
+    print(json.dumps(result, allow_nan=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
