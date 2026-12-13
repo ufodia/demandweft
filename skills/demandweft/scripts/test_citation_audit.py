@@ -29,8 +29,51 @@ class CitationAuditTests(unittest.TestCase):
             self.assertEqual(first["answers"][metric], {"count": 1, "rate": 0.5})
         self.assertEqual(second["answers"]["unverified"]["count"], 1)
         self.assertEqual(second["answers"]["mentioned"]["count"], 0)
+        self.assertEqual(second["ownership"]["confirmed"], 1)
+        self.assertEqual(first["ownership"]["not_cited"], 1)
+        self.assertEqual(first["ownership"]["cited_rate_when_decidable"], 0.5)
+        self.assertEqual(report["ownership_review"], [])
         self.assertEqual(last["skipped"], 1)
         self.assertIsNone(last["answers"]["cited"]["rate"])
+        self.assertIsNone(last["ownership"]["cited_rate_when_decidable"])
+
+    def test_direct_target_citation_settles_ownership_despite_a_second_opaque_link(self):
+        reason = "Redirect destination unavailable in capture."
+        for row in self.runs[:2]:
+            row["unresolved_ownership_reason"] = reason
+        report = audit.summarize(self.data)
+        first = report["groups"][0]
+        self.assertEqual(first["answers"]["mentioned"]["count"], 2)
+        self.assertEqual(first["answers"]["cited"], {"count": 1, "rate": 0.5})
+        self.assertEqual(first["answers"]["unverified"]["count"], 0)
+        self.assertEqual(first["ownership"], {
+            "confirmed": 1, "not_cited": 0, "unknown": 1,
+            "decidable": 1, "cited_rate_when_decidable": 1.0,
+        })
+        self.assertEqual(report["ownership_review"], [
+            {"run_id": "answer-a", "confirmed_target_citation": True},
+            {"run_id": "answer-b", "confirmed_target_citation": False},
+        ])
+        self.assertNotIn(reason, json.dumps(report))
+
+    def test_opaque_link_only_keeps_answer_and_has_no_decidable_rate(self):
+        row = dict(self.runs[1], unresolved_ownership_reason="Unknown redirect destination.")
+        group = audit.summarize(dict(self.data, runs=[row]))["groups"][0]
+        self.assertEqual(group["answered"], 1)
+        self.assertEqual(group["answers"]["cited"]["rate"], 0)
+        self.assertEqual(group["ownership"]["unknown"], 1)
+        self.assertEqual(group["ownership"]["decidable"], 0)
+        self.assertIsNone(group["ownership"]["cited_rate_when_decidable"])
+
+    def test_ownership_reason_requires_text_and_a_completed_answer(self):
+        for reason in (None, " ", 3):
+            with self.subTest(reason=reason), self.assertRaises(ValueError):
+                row = dict(self.runs[1], unresolved_ownership_reason=reason)
+                audit.summarize(dict(self.data, runs=[row]))
+        for status in ("failed", "skipped"):
+            with self.subTest(status=status), self.assertRaises(ValueError):
+                row = dict(self.runs[-1], status=status, unresolved_ownership_reason="Unknown.")
+                audit.summarize(dict(self.data, runs=[row]))
 
     def test_failures_never_enter_answer_denominator(self):
         self.runs.append(dict(self.runs[-1], id="error", engine="ChatGPT Search", status="failed"))

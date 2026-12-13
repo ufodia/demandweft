@@ -84,6 +84,7 @@ def summarize(data):
     seen = set()
     groups = defaultdict(Counter)
     review = []
+    ownership_review = []
     for index, row in enumerate(data["runs"]):
         path = f"runs[{index}]"
         if not isinstance(row, dict):
@@ -91,6 +92,9 @@ def summarize(data):
         status = row.get("status")
         enum(status, ("answered", "skipped", "failed"), f"{path}.status")
         fields = {"brand", "citations"} if status == "answered" else {"reason"}
+        if status == "answered" and "unresolved_ownership_reason" in row:
+            fields.add("unresolved_ownership_reason")
+            text(row["unresolved_ownership_reason"], f"{path}.unresolved_ownership_reason")
         object_keys(row, {"id", "status", *GROUP} | fields, path)
         run_id = text(row["id"], f"{path}.id")
         if run_id in seen:
@@ -100,6 +104,11 @@ def summarize(data):
         counts = groups[key]
         if status == "answered":
             review.extend(count_answer(row, hosts, path, counts))
+            if "unresolved_ownership_reason" in row:
+                # One confirmed target citation settles the answer even if another link is opaque.
+                confirmed = bool(row["citations"])
+                counts["unknown_ownership"] += not confirmed
+                ownership_review.append({"run_id": run_id, "confirmed_target_citation": confirmed})
         else:
             text(row["reason"], f"{path}.reason")
             counts[status] += 1
@@ -107,6 +116,7 @@ def summarize(data):
     report = {key: value for key, value in data.items() if key != "runs"}
     report["interpretation"] = "demo_only" if data["data_kind"] == "synthetic" else "reviewer_labels_only"
     report["review"] = review
+    report["ownership_review"] = ownership_review
     report["groups"] = []
     for key, counts in sorted(groups.items()):
         answered = counts["answered"]
@@ -116,6 +126,14 @@ def summarize(data):
         group["answers"] = {
             metric: {"count": counts[metric], "rate": counts[metric] / answered if answered else None}
             for metric in ("mentioned", "recommended", "cited", *SUPPORT)
+        }
+        decidable = answered - counts["unknown_ownership"]
+        group["ownership"] = {
+            "confirmed": counts["cited"],
+            "not_cited": decidable - counts["cited"],
+            "unknown": counts["unknown_ownership"],
+            "decidable": decidable,
+            "cited_rate_when_decidable": counts["cited"] / decidable if decidable else None,
         }
         report["groups"].append(group)
     return report
