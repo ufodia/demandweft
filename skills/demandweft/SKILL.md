@@ -1,6 +1,6 @@
 ---
 name: demandweft
-description: Turn a customer's buying question into usable proof and assess customer value, business outcomes, and optional sharing separately. Use for launches, buying objections, weak conversion, AI search visibility (GEO/AEO), citation audits, and bounded marketing experiments.
+description: Turn a customer's buying question into usable proof and assess customer value, business outcomes, and optional sharing separately. Use for launches, buying objections, weak conversion, AI search visibility (GEO/AEO), citation audits, tracing repeated marketing claims, and bounded experiments.
 ---
 
 # Demandweft
@@ -16,6 +16,7 @@ Treat **customer usefulness**, **commercial value**, and **propagation** as sepa
 | Explore a direction | One buying question, evidence gaps, up to three candidate mechanisms, and one concrete draft. |
 | Build or improve marketing | The usable artifact or implementation, claim boundaries, relevant checks, and accurate distribution copy. |
 | Improve AI search visibility or audit citations | Follow [AI search](references/ai-search.md) to inspect the public answer, verify source support, and separate mentions, citations, and recommendations. |
+| Check whether several sources corroborate a buying claim | [Trace the claim](references/ai-search.md#trace-one-buying-claim) to its origins, inspect changed qualifiers and report any loops or missing evidence. |
 | Assess results | A scoped decision using observed data, uncertainty, design limits, and economics. |
 | Continue previous work | The existing contract and evidence history, minimal revisions, and preserved negative evidence. |
 
@@ -94,6 +95,7 @@ The helpers use Python 3.9+ and the standard library. Substitute the actual dire
 python3 -B "<skill-directory>/scripts/validate_contract.py" "<contract-file>"
 python3 -B "<skill-directory>/scripts/experiment_math.py" "<experiment-file>"
 python3 -B "<skill-directory>/scripts/citation_audit.py" "<citation-file>"
+python3 -B "<skill-directory>/scripts/citation_audit.py" --trace "<source-trace-file>"
 ```
 
 On Windows with the Python launcher, use `py -3 -B`. The contract validator exits `0` for a structurally ready-for-review contract, `1` for a draft, and `2` for invalid input. The analysis helpers exit `0` when summarized, including synthetic, blocked, and inconclusive results, and `2` for invalid input.

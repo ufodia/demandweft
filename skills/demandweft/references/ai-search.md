@@ -43,6 +43,18 @@ The helper validates the log and counts reviewer labels offline. It cannot estab
 
 Use the report's `review` list to locate each unsupported or unverified claim by `run_id` and zero-based `citation_index` in the original snapshot. Check recommendations that depend on disputed claims first. For example, `answer-a` cites the same page twice. Index 0 points to the disputed import limit. Index 1 confirms CSV support. Multiple issues in one answer still contribute only one answer to the citation rate.
 
+### Trace one buying claim
+
+When several publications agree, check whether they relied on the same test, dataset or announcement. Use a separate [source trace](../assets/source-trace.synthetic.json) per precisely scoped claim. It can include third-party material. Keep the target citation counts above unchanged.
+
+1. Follow each attribution to the observation it used. Mark a firsthand record as `origin`, a retelling as `derivative` with its immediate `parent` ID, and an inaccessible or missing basis as `untraced`. Reuse one ID for the same underlying observation. If a story quotes a release and runs its own trial, split those contributions and link each to its own evidence. Record why the chain is uncertain when it cannot be separated.
+2. For each record choose `supports`, `contradicts` or `unclear` for the **exact** claim. In `evidence`, note the relevant passage or result and a pointer to the dated record. Use unique IDs of 1–64 lowercase ASCII letters, digits, underscores or hyphens beginning with a letter or digit. Use `data_kind` of `synthetic` or `observed`. Keep redacted citations in the local ledger.
+3. Run `python3 -B scripts/citation_audit.py --trace assets/source-trace.synthetic.json` from the skill directory. Follow `position_changes` to compare child and parent passages directly. Inspect every origin for applicability, conflicting findings, common authorship, incentives and shared data before describing any confirmation as independent. The helper groups reviewer labels, with no automatic truth or independence verdict.
+
+In the synthetic trace five records support a 500-row Free import. Two repeat a notice about Pro, two cite each other, and one has no traceable basis. The only direct Free trial reports a 100-row limit. Hold the 500-row promise, check the current UK Free terms and repeat the import at the boundary. A cycle and any records relying on it add no firsthand support. If two separately run trials agree, keep both records and check their methods before generalizing.
+
+The approach draws on [source triangulation](https://github.com/radarist/structured-analytic-skills/blob/d503ff5b164a6bed567a9c48214fd0517cad64dd/skills/triangulate-sources/SKILL.md), [evidence provenance](https://github.com/Sathvikar01/Agent-engineering-skills/blob/173e60f897778f411ef248f318bc735820f9a29f/evidence-provenance/SKILL.md) and [SkillMedev's research skill](https://github.com/SkillMedev/skills/blob/97a13607d669157a4a16d5ba79b77f208319f7b9/skills/deep-research/SKILL.md). The trace format, example and implementation are original.
+
 ### When a cited destination is unclear
 
 Check which links the answer actually attaches to its claims. A retrieved result or a title alone earns no citation credit. If a cited redirect hides its destination, leave it out of `citations` and add a short, redacted `unresolved_ownership_reason` to the answered run. Keep any confirmed target citations. If the target URL is known but its contents cannot be checked, use `support: "unverified"` as in `answer-c`.

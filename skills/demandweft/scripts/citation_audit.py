@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize reviewed AI answers without fetching pages or inferring support."""
+"""Summarize AI answers or trace one claim through reviewer-declared sources."""
 from __future__ import annotations
 
 import json
@@ -139,15 +139,88 @@ def summarize(data):
     return report
 
 
+def trace_claim(data):
+    """Resolve each declared source to an origin, an unknown basis or a loop."""
+    object_keys(data, {"schema_version", "data_kind", "claim", "sources"}, "input")
+    integer(data["schema_version"], 1, 1, "schema_version")
+    enum(data["data_kind"], ("synthetic", "observed"), "data_kind")
+    text(data["claim"], "claim")
+    if not isinstance(data["sources"], list) or not data["sources"]:
+        raise ValueError("sources must be a nonempty array")
+
+    sources = {}
+    parents = {}
+    for index, row in enumerate(data["sources"]):
+        path = f"sources[{index}]"
+        if not isinstance(row, dict):
+            raise ValueError(f"{path} must be an object")
+        fields = {"id", "kind", "position", "evidence"}
+        if row.get("kind") == "derivative":
+            fields.add("parent")
+        object_keys(row, fields, path)
+        name = text(row["id"], f"{path}.id")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", name) or name in sources:
+            raise ValueError(f"{path}.id needs a unique lowercase source key")
+        enum(row["kind"], ("origin", "derivative", "untraced"), f"{path}.kind")
+        enum(row["position"], ("supports", "contradicts", "unclear"), f"{path}.position")
+        text(row["evidence"], f"{path}.evidence")
+        if "parent" in row:
+            parents[name] = text(row["parent"], f"{path}.parent")
+        sources[name] = row
+    if set(parents.values()) - sources.keys():
+        raise ValueError("Each parent must refer to a listed source")
+
+    # Memoize the endpoint of each walk. A chain entering a loop shares its
+    # unresolved outcome, but only the repeated suffix belongs to the loop.
+    endpoint = {}
+    loops = {}
+    for start in sources:
+        route = {}
+        node = start
+        while node in parents and node not in endpoint and node not in route:
+            route[node] = len(route)
+            node = parents[node]
+        if node in route:
+            members = sorted(list(route)[route[node]:])
+            node = members[0]
+            loops[node] = members
+        root = endpoint.get(node, node)
+        endpoint.update(dict.fromkeys(route, root))
+        endpoint[start] = root
+
+    groups = defaultdict(list)
+    changes = []
+    for name in sorted(sources):
+        groups[endpoint[name]].append(name)
+        if name in parents and sources[name]["position"] != sources[parents[name]]["position"]:
+            changes.append({"id": name, "parent": parents[name]})
+    origins, untraced, cycles = [], [], []
+    for root, names in sorted(groups.items()):
+        if root in loops:
+            cycles.append({"members": loops[root], "dependents": sorted(set(names) - set(loops[root]))})
+        elif sources[root]["kind"] == "untraced":
+            untraced.extend(names)
+        else:
+            origins.append({"id": root, "position": sources[root]["position"],
+                            "derivatives": [name for name in names if name != root]})
+    return {
+        "schema_version": 1, "data_kind": data["data_kind"],
+        "interpretation": "demo_only" if data["data_kind"] == "synthetic" else "reviewer_labels_only",
+        "origins": origins, "untraced": sorted(untraced), "cycles": cycles, "position_changes": changes,
+    }
+
+
 def main():
     try:
-        if len(sys.argv) != 2:
-            raise ValueError("usage: citation_audit.py INPUT.json")
-        with Path(sys.argv[1]).open("rb") as stream:
+        trace = len(sys.argv) == 3 and sys.argv[1] == "--trace"
+        if not trace and len(sys.argv) != 2:
+            raise ValueError("usage: citation_audit.py [--trace] INPUT.json")
+        with Path(sys.argv[-1]).open("rb") as stream:
             raw = stream.read(MAX_BYTES + 1)
         if len(raw) > MAX_BYTES:
             raise ValueError("input exceeds 2 MiB")
-        result = summarize(parse_json(raw.decode("utf-8-sig")))
+        data = parse_json(raw.decode("utf-8-sig"))
+        result = trace_claim(data) if trace else summarize(data)
     except (OSError, ValueError) as exc:
         print(json.dumps({"error": str(exc)}))
         return 2

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "data_kind": "synthetic",
+  "claim": "On 2026-12-01 Atlas Free accepted a single 500-row CSV import in the UK.",
+  "sources": [
+    {"id": "digest", "kind": "derivative", "parent": "roundup", "position": "supports", "evidence": "The newsletter credits the roundup for the 500-row claim."},
+    {"id": "roundup", "kind": "derivative", "parent": "notice", "position": "supports", "evidence": "The roundup links to the release notice and omits the plan qualifier."},
+    {"id": "notice", "kind": "origin", "position": "unclear", "evidence": "Release notice, paragraph 3 covers 500 rows on Pro only. No Free limit stated."},
+    {"id": "trial", "kind": "origin", "position": "contradicts", "evidence": "UK Free trial, 2026-12-01. A valid 500-row CSV returned a 100-row limit error."},
+    {"id": "report", "kind": "derivative", "parent": "brief", "position": "supports", "evidence": "The comparison cites the brief as its sole basis."},
+    {"id": "brief", "kind": "derivative", "parent": "report", "position": "supports", "evidence": "The brief refers back to the same comparison."},
+    {"id": "excerpt", "kind": "untraced", "position": "supports", "evidence": "The excerpt is visible but the underlying test is unavailable."}
+  ]
+}

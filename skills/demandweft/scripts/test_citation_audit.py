@@ -7,6 +7,7 @@ import unittest
 
 SCRIPT = Path(__file__).resolve().with_name("citation_audit.py")
 EXAMPLE = SCRIPT.parent.parent / "assets" / "citations.synthetic.json"
+TRACE = EXAMPLE.with_name("source-trace.synthetic.json")
 if str(SCRIPT.parent) not in sys.path:
     sys.path.insert(0, str(SCRIPT.parent))
 
@@ -123,6 +124,59 @@ class CitationAuditTests(unittest.TestCase):
                 report = json.loads(result.stdout)
                 if code == 2:
                     self.assertIn("duplicate", report["error"])
+
+
+class SourceTraceTests(unittest.TestCase):
+    def setUp(self):
+        self.data = json.loads(TRACE.read_text(encoding="utf-8"))
+        self.sources = self.data["sources"]
+
+    def test_copies_and_circular_references_cannot_outvote_a_firsthand_result(self):
+        report = audit.trace_claim(self.data)
+        self.assertEqual(report["interpretation"], "demo_only")
+        self.assertEqual(report["origins"], [
+            {"id": "notice", "position": "unclear", "derivatives": ["digest", "roundup"]},
+            {"id": "trial", "position": "contradicts", "derivatives": []},
+        ])
+        self.assertEqual(report["position_changes"], [{"id": "roundup", "parent": "notice"}])
+        self.assertEqual(report["cycles"], [{"members": ["brief", "report"], "dependents": []}])
+        self.assertEqual(report["untraced"], ["excerpt"])
+        self.assertNotIn(self.sources[0]["evidence"], json.dumps(report))
+        self.sources.reverse()
+        self.assertEqual(report, audit.trace_claim(self.data))
+
+    def test_distinct_originals_even_when_they_agree(self):
+        rows = [dict(self.sources[3], id=k, position="supports") for k in ("trial-a", "trial-b")]
+        rows[1]["evidence"] = "An independently recorded import in the same scope succeeded."
+        rows[0]["evidence"] = "First 500-row import completed with all rows present."
+        report = audit.trace_claim(dict(self.data, data_kind="observed", sources=rows))
+        self.assertEqual(report["interpretation"], "reviewer_labels_only")
+        self.assertEqual([item["id"] for item in report["origins"]], ["trial-a", "trial-b"])
+        for key in ("position_changes", "untraced", "cycles"):
+            self.assertEqual(report[key], [])
+
+    def test_long_chain_to_loop_and_untraced_parent_are_unresolved(self):
+        rows = [dict(self.sources[0], id=f"a{i}", parent=f"a{i+1}") for i in range(1100)]
+        rows[-1]["parent"] = "a1099"
+        rows.extend([self.sources[-1], dict(self.sources[0], parent="excerpt")])
+        report = audit.trace_claim(dict(self.data, sources=rows))
+        self.assertEqual(report["origins"], [])
+        self.assertEqual(report["cycles"][0]["members"], ["a1099"])
+        self.assertEqual(len(report["cycles"][0]["dependents"]), 1099)
+        self.assertEqual(report["untraced"], ["digest", "excerpt"])
+
+    def test_rejects_ambiguous_lineage(self):
+        for change in ({"id": "trial"}, {"parent": "missing"}, {"position": "maybe"},
+                       {"kind": "origin"}, {"parent": []}, {"evidence": ""}):
+            rows = [dict(self.sources[0], **change), *self.sources[1:]]
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                audit.trace_claim(dict(self.data, sources=rows))
+
+    def test_trace_mode_is_explicit(self):
+        for args, expected in [(["--trace", TRACE], 0), ([TRACE], 2), (["--trace", EXAMPLE], 2)]:
+            result = subprocess.run([sys.executable, "-B", SCRIPT, *args], capture_output=True)
+            self.assertEqual(result.returncode, expected, result.stderr)
+            self.assertIn("origins" if expected == 0 else "error", json.loads(result.stdout))
 
 
 if __name__ == "__main__":

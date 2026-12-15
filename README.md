@@ -127,6 +127,7 @@ Run from the release root, the directory containing this README:
 py -3 -B skills\demandweft\scripts\validate_contract.py skills\demandweft\assets\contract.example.json
 py -3 -B skills\demandweft\scripts\experiment_math.py skills\demandweft\assets\experiment.synthetic.json
 py -3 -B skills\demandweft\scripts\citation_audit.py skills\demandweft\assets\citations.synthetic.json
+py -3 -B skills\demandweft\scripts\citation_audit.py --trace skills\demandweft\assets\source-trace.synthetic.json
 py -3 -B -m unittest discover -s skills\demandweft\scripts -p "test_*.py" -v
 py -3 -B tools\verify_release.py
 ```
@@ -137,6 +138,7 @@ py -3 -B tools\verify_release.py
 python3 -B skills/demandweft/scripts/validate_contract.py skills/demandweft/assets/contract.example.json
 python3 -B skills/demandweft/scripts/experiment_math.py skills/demandweft/assets/experiment.synthetic.json
 python3 -B skills/demandweft/scripts/citation_audit.py skills/demandweft/assets/citations.synthetic.json
+python3 -B skills/demandweft/scripts/citation_audit.py --trace skills/demandweft/assets/source-trace.synthetic.json
 python3 -B -m unittest discover -s skills/demandweft/scripts -p 'test_*.py' -v
 python3 -B tools/verify_release.py
 ```
@@ -155,6 +157,7 @@ For a Windows clone created before the repository pinned LF line endings, use a 
 | Building the artifact | [Build guide](skills/demandweft/references/building.md) |
 | Defining observations | [Instrumentation](skills/demandweft/references/instrumentation.md) |
 | Improving AI search answers and measuring citations | [AI search guide](skills/demandweft/references/ai-search.md) and [synthetic observations](skills/demandweft/assets/citations.synthetic.json) |
+| Checking whether five reports repeat a single claim | [Trace one buying claim](skills/demandweft/references/ai-search.md#trace-one-buying-claim) and [synthetic source chain](skills/demandweft/assets/source-trace.synthetic.json) |
 | Setting or interpreting a test | [Measurement](skills/demandweft/references/measurement.md) and [experiment math](skills/demandweft/references/experiment-math.md) |
 | Writing a machine-readable contract | [Contract schema](skills/demandweft/references/contract-schema.md) and [example](skills/demandweft/assets/contract.example.json) |
 | Preserving learning across iterations | [Learning record template](skills/demandweft/assets/learning-record.template.md) |
