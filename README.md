@@ -1,14 +1,33 @@
+<p align="center">
+  <img src="assets/studio.svg" width="100%" alt="Demandweft shows a CSV preview surfacing an unsupported row so the buyer can correct it before importing.">
+</p>
+
+<p align="center">
+  <a href="https://ufodia.github.io/demandweft/">Visual walkthrough</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#choose-the-proof-that-answers-the-question">Choose a format</a> ·
+  <a href="#verify-the-package">Run the checks</a> ·
+  <a href="skills/demandweft/SKILL.md">Read the method</a> ·
+  <a href="https://github.com/ufodia/demandweft/issues">Open an issue</a>
+</p>
+
 # Demandweft
 
+**“Will your importer handle my spreadsheet?”**
+
+Demandweft helps an AI coding assistant turn a buying question into something a person can try, inspect and keep.
+
+Imagine a CSV preview that uses the product’s own import logic. **Eleven rows pass and one has an unsupported date.** The buyer can correct that row and retry before committing a full import. This fictional example gives the buyer an answer even if they walk away.
+
+```text
+$demandweft Plan a CSV preview using our existing importer. Give the buyer
+a list of rejected rows and a way to retry. Use synthetic data. We have
+four hours and no ad budget. Keep the test local.
+```
+
+After cloning, open [site/index.html](site/index.html) in your browser for the local walkthrough.
+
 <div align="center">
-
-**Give a buyer something useful before asking for the sale.**
-
-Build a proof experience around one real buying question. Then measure customer value, business outcomes, and optional sharing as separate things.
-
-![Demandweft method: buying question to useful proof, with customer value, business value, and recipient value measured in separate lanes](assets/readme-hero.svg)
-
-[Install the skill](#install) · [Run the checks](#verify-the-package) · [Read the method](skills/demandweft/SKILL.md) · [Open an issue](https://github.com/ufodia/demandweft/issues)
 
 ![MIT license](https://img.shields.io/badge/license-MIT-D8F36A?style=flat-square&labelColor=152824)
 ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-F5A87A?style=flat-square&labelColor=152824)
@@ -16,24 +35,17 @@ Build a proof experience around one real buying question. Then measure customer 
 
 </div>
 
----
-
 ## The idea
 
-Demandweft guides an AI coding assistant through shaping one unresolved buying question into a **usable proof experience**: a fit explorer, same-logic sample, decision comparison, switch rehearsal, coordination aid, or portable result.
+Keep the offer visible and give the buyer a useful result before asking for a sale. That result may rule out the product, suggest another option or identify missing evidence. Measure three outcomes separately.
 
-The experience must help someone decide—even when the honest answer is **“not suitable,” “we need more information,” or “choose another option.”** The offer stays visible, the usefulness comes first, and a purchase is never treated as proof that the experience helped.
+| Outcome | What to check in the CSV example |
+| --- | --- |
+| **Value to the buyer** | Could the buyer identify the bad row and correct the date? |
+| **Value to the business** | Did a buyer whose data fits the product choose to start a trial? |
+| **Value to a recipient** | If the buyer shares the result, can a colleague use it to fix the source file? |
 
-```text
-customer question  →  useful proof  →  bounded learning
-                           │
-               ┌───────────┼───────────┐
-               value     business    recipient
-               kept      measured     optional
-               separate  separately   and earned
-```
-
-Demandweft is an agent skill for founders, marketers, and builders working on products, SaaS, local services, and small businesses. It guides the host agent; tools, research access, implementation, and real-world results depend on the current environment.
+Founders, marketers and builders can apply the same method to software and local services. The host agent’s access to tools and evidence determines which steps it can complete.
 
 ## Choose the proof that answers the question
 
