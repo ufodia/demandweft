@@ -1,0 +1,34 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  helpers:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.9 is the documented minimum. Ubuntu 22.04 runs it, as in venturemorph's checks.
+        include:
+          - { os: ubuntu-22.04, python: '3.9' }
+          - { os: windows-2025, python: '3.9' }
+          - { os: ubuntu-24.04, python: '3.13' }
+          - { os: windows-2025, python: '3.13' }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Verify release checksums
+        run: python -B tools/verify_release.py
+      - name: Run helper tests shipped with the skill
+        run: python -B -m unittest discover -s skills/demandweft/scripts -p "test_*.py" -v
+      - name: Run packaging tests
+        run: python -B -m unittest discover -s tests -v

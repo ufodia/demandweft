@@ -1,0 +1,19 @@
+{
+  "name": "demandweft",
+  "description": "Buyer-question-to-proof AI skill for building useful decision aids and evidence-aware learning.",
+  "author": {
+    "name": "ufodia",
+    "url": "https://github.com/ufodia"
+  },
+  "homepage": "https://ufodia.github.io/demandweft/",
+  "repository": "https://github.com/ufodia/demandweft",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "marketing",
+    "conversion",
+    "ai-search",
+    "geo",
+    "experiments"
+  ]
+}

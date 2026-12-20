@@ -89,6 +89,17 @@ Copy the complete `skills/demandweft/` folder into one host location. Keep `SKIL
 
 For a project install, place the folder inside the project so teammates can version it with their work. A user install applies only to sessions on that machine. Cloud and account-level skill availability follow each host's own settings. These paths were checked against the [Claude Code skill guide](https://code.claude.com/docs/en/skills) and [OpenAI's skill guide](https://learn.chatgpt.com/docs/build-skills) on 2026-11-17.
 
+**Claude Code plugin**
+
+~~~text
+/plugin marketplace add ufodia/demandweft
+/plugin install demandweft@demandweft
+~~~
+
+Invoke `/demandweft:demandweft`. Choose one Claude Code installation method to avoid loading duplicate copies.
+
+To [update the plugin](https://code.claude.com/docs/en/plugins/install), run `claude plugin update demandweft@demandweft` in your terminal, then `/reload-plugins` in the session. This repository uses the Git revision as the plugin version. Claude Code may warn about the omitted version during validation.
+
 ### Start with one of these prompts
 
 **Build a useful sample**
@@ -141,6 +152,7 @@ py -3 -B skills\demandweft\scripts\experiment_math.py skills\demandweft\assets\e
 py -3 -B skills\demandweft\scripts\citation_audit.py skills\demandweft\assets\citations.synthetic.json
 py -3 -B skills\demandweft\scripts\citation_audit.py --trace skills\demandweft\assets\source-trace.synthetic.json
 py -3 -B -m unittest discover -s skills\demandweft\scripts -p "test_*.py" -v
+py -3 -B -m unittest discover -s tests -v
 py -3 -B tools\verify_release.py
 ```
 
@@ -152,6 +164,7 @@ python3 -B skills/demandweft/scripts/experiment_math.py skills/demandweft/assets
 python3 -B skills/demandweft/scripts/citation_audit.py skills/demandweft/assets/citations.synthetic.json
 python3 -B skills/demandweft/scripts/citation_audit.py --trace skills/demandweft/assets/source-trace.synthetic.json
 python3 -B -m unittest discover -s skills/demandweft/scripts -p 'test_*.py' -v
+python3 -B -m unittest discover -s tests -v
 python3 -B tools/verify_release.py
 ```
 
