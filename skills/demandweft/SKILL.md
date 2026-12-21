@@ -79,6 +79,8 @@ Read [measurement.md](references/measurement.md) before setting decision rules o
 
 Keep separate records for customer usefulness and the qualified business outcome. If sharing is enabled, also record recipient completion and any re-sharing. Report counts, missing data, windows, economics, and uncertainty. Do not combine them into a single score. For a compatible two-arm binary result only, read [experiment-math.md](references/experiment-math.md) and use `scripts/experiment_math.py`. Its declarations are not audited. Use a suitable method or scoped descriptive evidence for clusters, paired, sequential, multi-arm, or non-binary work. Synthetic examples always remain synthetic.
 
+When aggregate delivery counts are available, [compare assignment with exposure](references/experiment-math.md#compare-assignment-with-exposure). Keep outcomes in the original arms. Investigate unexpected or missing exposures even when the assignment split looks right.
+
 Apply the predeclared guardrails before recommending an action. A verified stopping trigger overrides a favorable business metric. If a required guardrail cannot be evaluated, report that gap and keep the follow-up decision unresolved. Do not convert an arithmetic label into permission to scale or spend.
 
 ## Deliver and retain learning

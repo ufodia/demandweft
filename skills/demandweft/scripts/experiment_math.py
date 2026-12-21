@@ -18,6 +18,7 @@ TOP_KEYS = {
     "schema_version", "data_kind", "control", "treatment", "design",
     "minimum_worthwhile_absolute_lift", "economics",
 }
+EXPOSURE_KEYS = {"control_only", "treatment_only", "both", "missing", "unknown"}
 DESIGN_ENUMS = {
     "assignment": ("randomized", "observational", "unknown"),
     "allocation_model": ("independent_bernoulli", "fixed_count", "stratified_or_blocked", "unknown"),
@@ -38,10 +39,10 @@ class ValidationError(ValueError):
     """An input cannot be interpreted under the declared schema."""
 
 
-def object_keys(value, expected, path):
+def object_keys(value, expected, path, *, optional=()):
     if type(value) is not dict:
         raise ValidationError(f"{path} must be an object")
-    missing, extra = expected - value.keys(), value.keys() - expected
+    missing, extra = expected - value.keys(), value.keys() - expected - set(optional)
     if missing or extra:
         raise ValidationError(
             f"{path}: missing keys {sorted(missing)}; unknown keys {sorted(extra)}"
@@ -65,7 +66,7 @@ def enum(value, choices, path):
 
 
 def validate(data):
-    object_keys(data, TOP_KEYS, "input")
+    object_keys(data, TOP_KEYS, "input", optional=("exposure_by_assignment",))
     integer(data["schema_version"], 1, 1, "schema_version")
     enum(data["data_kind"], ("observed", "synthetic"), "data_kind")
     for name in ("control", "treatment"):
@@ -73,6 +74,16 @@ def validate(data):
         object_keys(arm, {"n", "successes"}, name)
         integer(arm["n"], 1, MAX_COUNT, f"{name}.n")
         integer(arm["successes"], 0, arm["n"], f"{name}.successes")
+    if "exposure_by_assignment" in data:
+        exposures = data["exposure_by_assignment"]
+        object_keys(exposures, {"control", "treatment"}, "exposure_by_assignment")
+        for name, counts in exposures.items():
+            path = f"exposure_by_assignment.{name}"
+            object_keys(counts, EXPOSURE_KEYS, path)
+            for key, value in counts.items():
+                integer(value, 0, data[name]["n"], f"{path}.{key}")
+            if sum(counts.values()) != data[name]["n"]:
+                raise ValidationError(f"{path} counts must sum to {name}.n")
     design = data["design"]
     object_keys(design, DESIGN_KEYS, "design")
     for key, choices in DESIGN_ENUMS.items():
@@ -177,6 +188,29 @@ def allocation_screen(c_n, t_n, expected_fraction, allocation_model):
             "statistic": statistic, "p_value": p_value, "status": status}
 
 
+def exposure_check(exposures):
+    """Reconcile disjoint unit counts without changing outcome denominators."""
+    by_assignment = {}
+    for name, other in (("control", "treatment"), ("treatment", "control")):
+        row = exposures[name]
+        by_assignment[name] = {
+            "assigned_n": sum(row.values()), "assigned_only": row[name + "_only"],
+            "opposite_only": row[other + "_only"], "both": row["both"],
+            "missing": row["missing"], "unknown": row["unknown"],
+        }
+    totals = {key: sum(row[key] for row in by_assignment.values())
+              for key in by_assignment["control"]}
+    for counts in (*by_assignment.values(), totals):
+        counts["crossover_fraction"] = counts["opposite_only"] / counts["assigned_n"]
+        counts["review_n"] = counts["assigned_n"] - counts["assigned_only"]
+    return {
+        "status": "review_required" if totals["review_n"] else "aligned_as_reported",
+        "outcome_basis": "original_assignment",
+        "by_assignment": by_assignment,
+        "overall": totals,
+    }
+
+
 def blocking_reasons(data, allocation):
     design = data["design"]
     requirements = {
@@ -206,6 +240,11 @@ def analyze(data):
                                    data["design"]["expected_treatment_allocation"],
                                    data["design"]["allocation_model"])
     blockers = blocking_reasons(data, allocation)
+    exposure = None
+    if "exposure_by_assignment" in data:
+        exposure = exposure_check(data["exposure_by_assignment"])
+        if exposure["status"] == "review_required":
+            blockers.append("exposure_review_required")
     synthetic = data["data_kind"] == "synthetic"
     eligible = not synthetic and not blockers
     econ = data["economics"]
@@ -265,6 +304,7 @@ def analyze(data):
                        "interval_95": interval,
                        "minimum_worthwhile_absolute_lift": data["minimum_worthwhile_absolute_lift"]},
         "allocation_screen": allocation, "economics": economics,
+        **({"exposure_check": exposure} if exposure is not None else {}),
         "interpretation": {
             "label": label, "conditions_met": eligible,
             "causal_status": "conditional_on_declared_assumptions" if eligible else "not_supported",

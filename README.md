@@ -129,6 +129,8 @@ and costs before interpreting results. Recommend a bounded follow-up, revision,
 stop, or inconclusive result; preserve earlier negative evidence.
 ```
 
+**Check who saw each version.** A 50/50 split can hide a delivery problem. In a [synthetic example](skills/demandweft/references/experiment-math.md#compare-assignment-with-exposure), 100 people in each group saw only the opposite version. The optional exposure check flags 200 of 2,000 people (10%) while preserving the original group sizes and outcomes. It uses aggregate counts and requires no tracking service.
+
 **Audit AI search answers**
 
 ```text

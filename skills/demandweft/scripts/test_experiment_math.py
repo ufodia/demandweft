@@ -29,6 +29,105 @@ def valid_input():
     }
 
 
+def aligned_exposures(control_n=1000, treatment_n=1000):
+    return {
+        "control": {"control_only": control_n, "treatment_only": 0, "both": 0, "missing": 0, "unknown": 0},
+        "treatment": {"control_only": 0, "treatment_only": treatment_n, "both": 0, "missing": 0, "unknown": 0},
+    }
+
+
+class ExposureTests(unittest.TestCase):
+    def test_documented_synthetic_example_through_cli(self):
+        skill = Path(em.__file__).resolve().parents[1]
+        example = json.loads((skill / "assets/experiment.synthetic.json").read_text(encoding="utf-8"))
+        guide = (skill / "references/experiment-math.md").read_text(encoding="utf-8")
+        section = guide.split("## Compare assignment with exposure", 1)[1]
+        example.update(em.parse_json(section.split("```json", 1)[1].split("```", 1)[0]))
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "exposure example.json"
+            source.write_text(json.dumps(example), encoding="utf-8")
+            command = [sys.executable, "-B", em.__file__, str(source)]
+            report = json.loads(subprocess.check_output(command))
+            self.assertEqual(report["exposure_check"]["overall"]["review_n"], 200)
+            self.assertEqual(report["interpretation"]["label"], "demo_only")
+            example["exposure_by_assignment"]["control"]["missing"] = 1
+            source.write_text(json.dumps(example), encoding="utf-8")
+            invalid = subprocess.run(command, capture_output=True, check=False)
+            self.assertEqual(invalid.returncode, 2)
+            self.assertIn("control.n", json.loads(invalid.stdout)["error"]["message"])
+
+    def test_balanced_crossover_is_invisible_to_assignment_screen(self):
+        data = valid_input()
+        previous = em.analyze(data)
+        self.assertNotIn("exposure_check", previous)
+        rows = data["exposure_by_assignment"] = aligned_exposures()
+        rows["control"].update(control_only=900, treatment_only=100)
+        rows["treatment"].update(control_only=100, treatment_only=900)
+        original = copy.deepcopy(data)
+        result = em.analyze(data)
+        self.assertEqual(original, data)
+        for key in ("allocation_screen", "rates", "comparison", "economics"):
+            self.assertEqual(result[key], previous[key])
+        self.assertEqual(result["allocation_screen"]["p_value"], 1.0)
+        check = result["exposure_check"]
+        self.assertEqual(check["status"], "review_required")
+        self.assertEqual(check["outcome_basis"], "original_assignment")
+        self.assertEqual(check["overall"]["opposite_only"], 200)
+        self.assertEqual(check["overall"]["crossover_fraction"], 0.1)
+        self.assertEqual(result["interpretation"]["label"], "descriptive_only")
+        self.assertEqual(result["interpretation"]["blocking_reasons"], ["exposure_review_required"])
+        data["data_kind"] = "synthetic"
+        self.assertEqual(em.analyze(data)["interpretation"]["label"], "demo_only")
+
+    def test_aligned_exposure_adds_only_the_diagnostic(self):
+        data = valid_input()
+        previous = em.analyze(data)
+        data["exposure_by_assignment"] = aligned_exposures()
+        result = em.analyze(data)
+        check = result.pop("exposure_check")
+        self.assertEqual(check["status"], "aligned_as_reported")
+        self.assertEqual(check["overall"]["review_n"], 0)
+        self.assertEqual(result, previous)
+
+    def test_missing_both_and_unknown_are_separate_from_crossovers(self):
+        for key in ("missing", "both", "unknown"):
+            with self.subTest(key=key):
+                data = valid_input()
+                rows = data["exposure_by_assignment"] = aligned_exposures()
+                rows["treatment"].update({"treatment_only": 999, key: 1})
+                result = em.analyze(data)
+                check = result["exposure_check"]
+                self.assertEqual(check["by_assignment"]["treatment"][key], 1)
+                self.assertEqual(check["overall"]["review_n"], 1)
+                self.assertEqual(check["overall"]["crossover_fraction"], 0)
+                self.assertIn("exposure_review_required", result["interpretation"]["blocking_reasons"])
+
+    def test_unequal_sizes_use_pooled_counts_and_preserve_other_blockers(self):
+        data = valid_input()
+        data["treatment"]["n"] = 2000
+        rows = data["exposure_by_assignment"] = aligned_exposures(treatment_n=2000)
+        rows["control"].update(control_only=700, treatment_only=300)
+        result = em.analyze(data)
+        check = result["exposure_check"]
+        self.assertEqual(check["overall"]["crossover_fraction"], 0.1)
+        self.assertEqual(check["by_assignment"]["control"]["crossover_fraction"], 0.3)
+        self.assertEqual(check["by_assignment"]["treatment"]["crossover_fraction"], 0)
+        self.assertIn("allocation_mismatch_detected", result["interpretation"]["blocking_reasons"])
+        self.assertIn("exposure_review_required", result["interpretation"]["blocking_reasons"])
+
+    def test_strict_aggregate_shape_and_per_arm_reconciliation(self):
+        rows = aligned_exposures()
+        malformed = [None, [], {}, {"control": rows["control"]}, dict(rows, other={}),
+                     dict(rows, control=None), dict(rows, treatment={"treatment_only": 1000}),
+                     dict(rows, control=dict(rows["control"], extra=0)),
+                     aligned_exposures(999, 1001), aligned_exposures(1000, 999)]
+        for value in (False, 0.0, None, "0", [], {}, -1, 1001):
+            malformed.append(dict(rows, control=dict(rows["control"], both=value)))
+        for counts in malformed:
+            with self.subTest(counts=counts), self.assertRaises(em.ValidationError):
+                em.analyze(dict(valid_input(), exposure_by_assignment=counts))
+
+
 class ExperimentMathTests(unittest.TestCase):
     def test_bounded_followup_and_input_unchanged(self):
         data = valid_input()

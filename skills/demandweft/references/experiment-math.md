@@ -60,6 +60,27 @@ This example is invented and always returns `demo_only`. Never relabel a simulat
 
 Numeric inputs reject booleans, strings, NaN, infinities, underflowed nonzero decimals and out-of-range values. Only `economics` and `expected_treatment_allocation` accept `null`. Counts reject floating-point values, even `100.0`. The file limit is 65,536 bytes. Negative-margin outcomes, varying contribution by arm, cost savings expressed as negative extra costs, revenue distributions, repeated events, paired observations, and clustered designs require another analysis; do not force them into this schema.
 
+## Compare assignment with exposure
+
+When the plan calls for each eligible unit to see exactly its assigned version, use permitted aggregate counts to check delivery. For a worked example, merge this optional top-level object into a copy of [the synthetic input](../assets/experiment.synthetic.json) and run the same command.
+
+```json
+{
+  "exposure_by_assignment": {
+    "control":   {"control_only": 900, "treatment_only": 100, "both": 0, "missing": 0, "unknown": 0},
+    "treatment": {"control_only": 100, "treatment_only": 900, "both": 0, "missing": 0, "unknown": 0}
+  }
+}
+```
+
+Use the same window and exposure criterion in both arms. Each row represents the **original assignment** and must sum to that arm's `n`. Include all five nonnegative integer counts. Count each unit once, consolidating repeat views. Use `missing` for no exposure record and `unknown` for ambiguous or unrecognized variants. Otherwise count the distinct versions observed as `control_only`, `treatment_only` or `both`. Never supply identifiers or infer delivery from clicks. If evidence is unavailable, omit the object and state the limitation. Older inputs produce no `exposure_check`.
+
+Both assignment and observed version totals in the example are 1,000 per side. The allocation screen gives `p_value: 1.0`. Yet `exposure_check.overall.opposite_only` is 200 and `crossover_fraction` is 200/2,000 = 10%. The assigned-arm outcomes stay 100/1,000 and 200/1,000. These counts cannot establish the effect of seeing a particular version.
+
+`review_n` includes opposite-only, both, missing and unknown units. The helper reports each arm and the pooled counts separately. Any such unit sets `review_required` and holds the automated recommendation at `descriptive_only` for observed data. Synthetic examples always remain `demo_only`. Inspect version routing, exposure records and the planned comparison before interpreting the assignment effect. This conservative check does not prove a randomization failure. Even `aligned_as_reported` cannot verify the accuracy of the supplied counts.
+
+The multiple-exposure and variation-ID checks in [GrowthBook's experiment analysis guide](https://github.com/growthbook/skills/blob/52867bf8816ea10cd06c442c0ee3f42fbaf45ace/skills/experiments/references/experiment-analyze.md#L101-L104) ([MIT](https://github.com/growthbook/skills/blob/52867bf8816ea10cd06c442c0ee3f42fbaf45ace/LICENSE)) motivated this independent aggregate check.
+
 ## Calculation
 
 Each arm receives a two-sided approximate 95% Wilson score interval without continuity correction. The difference is **treatment minus control**. Its approximate 95% interval combines the two Wilson intervals using the independent-sample Newcombe method, matching the method named `newcomb` in the [official statsmodels independent-proportion documentation](https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.confint_proportions_2indep.html) and [implementation](https://www.statsmodels.org/stable/_modules/statsmodels/stats/proportion.html). With rates `p_t`, `p_c` and Wilson limits `(l_t, u_t)`, `(l_c, u_c)`, the limits are:
@@ -79,12 +100,12 @@ When the planned allocation is unknown, the screen returns `allocation_unknown` 
 
 ## Labels and interpretation
 
-Conditions for an inferential label are all declared: observed data, random assignment, independent person units, no interference, preregistration, fixed and completed horizon, mature outcomes, clear data quality, both planned minimum samples reached, and a passed allocation screen. These are **declared, not audited**. Equivalent eligibility, event definitions and observation windows must be verified separately; a large sample cannot repair a broken design.
+An inferential label requires observed data, random assignment, independent person units, no interference, preregistration, a fixed and completed horizon, mature outcomes, clear data quality, both planned minimum samples reached, a passed allocation screen and, when supplied, aligned exposures. These are **declared, not audited**. Equivalent eligibility, event definitions and observation windows must be verified separately. A large sample cannot repair a broken design.
 
 | Label | Meaning |
 | --- | --- |
 | `demo_only` | Any synthetic input, regardless of apparent effects or other settings; no business or causal claim |
-| `descriptive_only` | Any unmet design, maturity, quality, minimum-sample or allocation condition; the interval is only an arithmetic working-model comparison and is not calibrated evidence for the actual design |
+| `descriptive_only` | Any unmet design, maturity, quality, minimum-sample or allocation condition, or a supplied exposure check that requires review. The interval is only an arithmetic working-model comparison. |
 | `inconclusive` | Eligible design but missing economics, or intervals do not resolve the declared decision thresholds; missing economics also sets `commercial_status` to `incomplete` |
 | `supports_bounded_followup` | Eligible design and known economics; difference interval lower bound strictly exceeds the worthwhile absolute lift and contribution interval lower bound strictly exceeds zero |
 | `revise_or_stop` | Eligible design and known economics; difference interval upper bound is below the worthwhile lift, or contribution interval upper bound is at most zero |
