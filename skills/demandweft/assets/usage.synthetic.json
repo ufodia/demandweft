@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "data_kind": "synthetic",
+  "billing_rule": "per_started_block",
+  "period": "month",
+  "currency": "USD",
+  "tax_basis": "before_tax",
+  "usage_unit": "request",
+  "base_minor": 900,
+  "included_units": 1000,
+  "block_units": 1000,
+  "block_price_minor": 600,
+  "budget_minor": 2000,
+  "scenarios": [1000, 1001, 2000, 2001]
+}

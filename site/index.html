@@ -86,6 +86,12 @@ h3{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.2;margin:2
 .setup summary{padding:10px 0;margin-bottom:12px;color:var(--glow);font-weight:600;cursor:pointer}
 .setup code{margin:12px 0;padding:14px;border-radius:9px;background:#0003;white-space:pre-wrap}
 .usage .setup p,.usage .setup code{font-size:15px;line-height:1.6}
+.bill{width:100%;border-collapse:collapse;table-layout:fixed;margin:16px 0;text-align:left;font-size:15px;font-variant-numeric:tabular-nums}
+.bill th,.bill td{padding:7px 0}
+.bill th:first-child{width:36%}
+.bill td{background:linear-gradient(90deg,#99e8bb44 var(--cost),transparent 0);padding-left:8px}
+.bill tr:last-child td{background-image:linear-gradient(90deg,#ff9b8844 var(--cost),transparent 0)}
+@media(prefers-reduced-motion:no-preference){#usage-cost[open] .bill{animation:enter .3s ease-out}}
 
 .row{gap:18px;border-bottom:1px solid #ffffff42;padding-bottom:15px}
 .copy{min-height:44px;color:var(--night);background:var(--glow);padding:10px 15px;font-size:15px;font-weight:600}
@@ -402,6 +408,21 @@ footer{font-size:14px;padding:28px 2px;gap:18px;flex-wrap:wrap}
 <summary><span lang="en">Did buyers see the assigned version?</span><span lang="tr">Alıcılar kendilerine atanan sürümü gördü mü?</span></summary>
 <p><span lang="en">Imagine two groups of 1,000 buyers each. If 100 in each group see only the other version, the groups still look balanced. Check all 200 mismatches and keep outcomes in the original groups.</span><span lang="tr">Örneğin iki gruba 1.000’er alıcı atansın. Her gruptan 100 kişi yalnızca diğer sürümü görürse dağılım hâlâ dengeli görünür. Bu 200 uyuşmazlığı incele ve sonuçları ilk atanan gruplarda tut.</span></p>
 <a href="https://github.com/ufodia/demandweft/blob/main/skills/demandweft/references/experiment-math.md#compare-assignment-with-exposure"><span lang="en">Check the experiment ↗</span><span lang="tr">Deneyi kontrol et ↗</span></a>
+</details>
+<details class="setup" id="usage-cost">
+<summary><span lang="en">When does one more request break the budget?</span><span lang="tr">Bir istek daha bütçeyi ne zaman aşar?</span></summary>
+<p><span lang="en">In this fictional plan, $9 covers 1,000 requests per month. Each additional block of 1,000 costs $6 as soon as you start it. The monthly budget is $20 before tax.</span><span lang="tr">Bu kurgusal planda aylık 9 dolara 1.000 istek dahil. Her ek 1.000’lik paketin ilk isteğinde 6 dolar ücret alınır. Vergi öncesi aylık bütçe 20 dolar.</span></p>
+<table class="bill">
+<thead><tr><th scope="col"><span lang="en">Requests</span><span lang="tr">İstek</span></th><th scope="col"><span lang="en">Monthly total (USD)</span><span lang="tr">Aylık tutar (USD)</span></th></tr></thead>
+<tbody>
+<tr><th scope="row">1000</th><td style="--cost:42.86%">$9</td></tr>
+<tr><th scope="row">1001</th><td style="--cost:71.43%">$15</td></tr>
+<tr><th scope="row">2000</th><td style="--cost:71.43%">$15</td></tr>
+<tr><th scope="row">2001</th><td style="--cost:100%">$21</td></tr>
+</tbody>
+</table>
+<p><span lang="en">2,000 requests fit. The next request puts you $1 over budget.</span><span lang="tr">2.000 istek bütçeye sığar. Bir sonraki istek bütçeyi 1 dolar aşar.</span></p>
+<a href="https://github.com/ufodia/demandweft/blob/main/skills/demandweft/references/mechanisms.md#check-the-cost-of-one-more-unit"><span lang="en">Check the calculation ↗</span><span lang="tr">Hesabı incele ↗</span></a>
 </details>
 </div>
 <div class="clip">

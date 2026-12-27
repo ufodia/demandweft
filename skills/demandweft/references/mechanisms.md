@@ -67,6 +67,22 @@ Define denominators, observation windows, costs, and invalid-test conditions bef
 - **Wrong-fit path:** Allow an alternative or no purchase to win. Do not use hidden weights or invented competitor weaknesses to force the preferred result.
 - **Validation:** Verify comparable units, periods, and inclusions. Check sensitivity to uncertain inputs; separate estimates from quoted prices and observed results.
 
+#### Check the cost of one more unit
+
+Confirm the dated terms first. A price “per 1,000” alone leaves the rounding rule unknown. Use this check only for a fixed base fee including a known allowance, then a fixed charge for **each started additional block** aggregated once per billing period. Check the same currency, tax treatment, unit and billing window against the buyer's budget. If terms are unclear, ask how a partial block is billed and keep affordability unresolved. For prorating, tiers, caps, per-event rounding, discounts or other fees, use the offer's actual calculation instead.
+
+Subtract the allowance from period usage and floor the excess at zero. Divide the excess by the block size, round up to a whole block, multiply by the block price and add the base fee. If the base exceeds the budget, even zero usage is unaffordable. Otherwise divide the remaining budget by the block price, round down, multiply by the block size and add the allowance. Check this maximum and one unit beyond it.
+
+For a local comparison, copy [the fictional input](../assets/usage.synthetic.json) outside the skill and run [usage_budget.py](../scripts/usage_budget.py) with its path. Each scenario is an alternative total for the same period. Keep the plan source and effective date beside the comparison.
+
+- Keep `schema_version` at 1. Set `data_kind` to `synthetic` or `estimate`, and `billing_rule` to `per_started_block` only when confirmed.
+- Set `period` to `month` or `year`, `currency` to a three-letter uppercase code and `tax_basis` to `before_tax` or `including_tax`. Enter all amounts in the same minor unit, such as USD cents. The helper performs no currency conversion or tax calculation.
+- Supply a `usage_unit` label and 1–100 integer totals in `scenarios`. Counts range from 0 to 10⁹ and amounts from 0 to 10¹². Both `block_units` and `block_price_minor` must be positive.
+
+In the example, 900 cents buys 1,000 monthly requests. Each additional block of 1,000 costs 600 cents. At a 2,000-cent budget, request 2,000 costs 1,500 cents in total and request 2,001 raises it to 2,100. A negative `remaining_minor` gives the shortfall. A null `maximum_affordable_units` means the base fee exceeds the budget. This estimate checks the declared terms only.
+
+The idea of making usage charges inspectable came from [Usage-Based Pricing](https://github.com/jonathimer/devmarketing-skills/blob/500b44b53220292879223a807ce0d349aafe2537/skills/usage-based-pricing/SKILL.md#L101-L130) (MIT). The boundary calculation and examples are original.
+
 ### 4. Switch rehearsal
 
 - **Input:** Obtain the current workflow, intended replacement, representative safe fixtures, and what must survive the transition.

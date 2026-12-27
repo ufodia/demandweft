@@ -140,6 +140,19 @@ where the product was recommended, and which buyer question to fix first.
 Prepare a revised passage and a repeatable baseline for review.
 ```
 
+### How much will one more request cost?
+
+In this fictional plan, USD 9 covers 1,000 monthly requests. Starting each additional block of 1,000 costs USD 6. With a USD 20 budget before tax, **2,000 requests fit and 2,001 exceed the budget**.
+
+| Requests per month | Extra blocks | Monthly total | Budget left |
+| ---: | ---: | ---: | ---: |
+| 1,000 | 0 | $9 | $11 |
+| 1,001 | 1 | $15 | $5 |
+| 2,000 | 1 | $15 | $5 |
+| 2,001 | 2 | $21 | $1 over |
+
+Copy the [editable example](skills/demandweft/assets/usage.synthetic.json) and run the local calculator below. [Confirm the billing rule](skills/demandweft/references/mechanisms.md#check-the-cost-of-one-more-unit) first. A rate per thousand alone leaves the cost of a partial block unknown.
+
 ## Verify the package
 
 The helpers use Python 3.9+ and the standard library. They read local JSON and print JSON without network access or input changes. Review the underlying sources before treating declarations as evidence.
@@ -151,6 +164,7 @@ Run from the release root, the directory containing this README:
 ```powershell
 py -3 -B skills\demandweft\scripts\validate_contract.py skills\demandweft\assets\contract.example.json
 py -3 -B skills\demandweft\scripts\experiment_math.py skills\demandweft\assets\experiment.synthetic.json
+py -3 -B skills\demandweft\scripts\usage_budget.py skills\demandweft\assets\usage.synthetic.json
 py -3 -B skills\demandweft\scripts\citation_audit.py skills\demandweft\assets\citations.synthetic.json
 py -3 -B skills\demandweft\scripts\citation_audit.py --trace skills\demandweft\assets\source-trace.synthetic.json
 py -3 -B -m unittest discover -s skills\demandweft\scripts -p "test_*.py" -v
@@ -163,6 +177,7 @@ py -3 -B tools\verify_release.py
 ```sh
 python3 -B skills/demandweft/scripts/validate_contract.py skills/demandweft/assets/contract.example.json
 python3 -B skills/demandweft/scripts/experiment_math.py skills/demandweft/assets/experiment.synthetic.json
+python3 -B skills/demandweft/scripts/usage_budget.py skills/demandweft/assets/usage.synthetic.json
 python3 -B skills/demandweft/scripts/citation_audit.py skills/demandweft/assets/citations.synthetic.json
 python3 -B skills/demandweft/scripts/citation_audit.py --trace skills/demandweft/assets/source-trace.synthetic.json
 python3 -B -m unittest discover -s skills/demandweft/scripts -p 'test_*.py' -v
