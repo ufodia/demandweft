@@ -153,6 +153,17 @@ In this fictional plan, USD 9 covers 1,000 monthly requests. Starting each addit
 
 Copy the [editable example](skills/demandweft/assets/usage.synthetic.json) and run the local calculator below. [Confirm the billing rule](skills/demandweft/references/mechanisms.md#check-the-cost-of-one-more-unit) first. A rate per thousand alone leaves the cost of a partial block unknown.
 
+### Can 101 requests cost less than 100?
+
+Yes, if the lower rate applies to **every** request. In the [fictional tier example](skills/demandweft/assets/tiers.synthetic.json), the first rate is $1 and the next is $0.80 from request 101. Both plans cost $100 at 100 requests. The monthly budget is $90 before tax.
+
+| Billing rule | Bill for 101 requests | All quantities within budget |
+|---|---:|---|
+| Volume | $80.80 | 0–90 and 101–112 |
+| Graduated | $100.80 | 0–90 |
+
+The volume plan exceeds the budget at 91–100 requests. A single maximum would hide that gap. [Compare both rules](skills/demandweft/references/mechanisms.md#compare-volume-and-graduated-prices) by changing `billing_rule` from `volume` to `graduated` in a copy of the example. Check the supplier's terms before choosing a plan.
+
 ## Verify the package
 
 The helpers use Python 3.9+ and the standard library. They read local JSON and print JSON without network access or input changes. Review the underlying sources before treating declarations as evidence.
@@ -165,6 +176,7 @@ Run from the release root, the directory containing this README:
 py -3 -B skills\demandweft\scripts\validate_contract.py skills\demandweft\assets\contract.example.json
 py -3 -B skills\demandweft\scripts\experiment_math.py skills\demandweft\assets\experiment.synthetic.json
 py -3 -B skills\demandweft\scripts\usage_budget.py skills\demandweft\assets\usage.synthetic.json
+py -3 -B skills\demandweft\scripts\usage_budget.py skills\demandweft\assets\tiers.synthetic.json
 py -3 -B skills\demandweft\scripts\citation_audit.py skills\demandweft\assets\citations.synthetic.json
 py -3 -B skills\demandweft\scripts\citation_audit.py --trace skills\demandweft\assets\source-trace.synthetic.json
 py -3 -B -m unittest discover -s skills\demandweft\scripts -p "test_*.py" -v
@@ -178,6 +190,7 @@ py -3 -B tools\verify_release.py
 python3 -B skills/demandweft/scripts/validate_contract.py skills/demandweft/assets/contract.example.json
 python3 -B skills/demandweft/scripts/experiment_math.py skills/demandweft/assets/experiment.synthetic.json
 python3 -B skills/demandweft/scripts/usage_budget.py skills/demandweft/assets/usage.synthetic.json
+python3 -B skills/demandweft/scripts/usage_budget.py skills/demandweft/assets/tiers.synthetic.json
 python3 -B skills/demandweft/scripts/citation_audit.py skills/demandweft/assets/citations.synthetic.json
 python3 -B skills/demandweft/scripts/citation_audit.py --trace skills/demandweft/assets/source-trace.synthetic.json
 python3 -B -m unittest discover -s skills/demandweft/scripts -p 'test_*.py' -v

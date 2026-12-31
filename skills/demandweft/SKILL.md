@@ -14,7 +14,7 @@ Treat **customer usefulness**, **commercial value**, and **propagation** as sepa
 | Request | Deliver |
 | --- | --- |
 | Explore a direction | One buying question, evidence gaps, up to three candidate mechanisms, and one concrete draft. |
-| Check whether a usage plan fits a budget | [Test the billing boundary](references/mechanisms.md#check-the-cost-of-one-more-unit) when each started block costs the full block price. Keep the result open if the billing rule is unknown. |
+| Check whether a usage plan fits a budget | Confirm the rule first. Test [started blocks](references/mechanisms.md#check-the-cost-of-one-more-unit) or [volume and graduated tiers](references/mechanisms.md#compare-volume-and-graduated-prices). Show gaps between affordable quantities. Keep the result open if the terms are unclear. |
 | Build or improve marketing | The usable artifact or implementation, claim boundaries, relevant checks, and accurate distribution copy. |
 | Improve AI search visibility or audit citations | Follow [AI search](references/ai-search.md) to inspect the public answer, verify source support, and separate mentions, citations, and recommendations. |
 | Check whether several sources corroborate a buying claim | [Trace the claim](references/ai-search.md#trace-one-buying-claim) to its origins, inspect changed qualifiers and report any loops or missing evidence. |

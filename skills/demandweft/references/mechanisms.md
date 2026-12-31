@@ -69,7 +69,7 @@ Define denominators, observation windows, costs, and invalid-test conditions bef
 
 #### Check the cost of one more unit
 
-Confirm the dated terms first. A price “per 1,000” alone leaves the rounding rule unknown. Use this check only for a fixed base fee including a known allowance, then a fixed charge for **each started additional block** aggregated once per billing period. Check the same currency, tax treatment, unit and billing window against the buyer's budget. If terms are unclear, ask how a partial block is billed and keep affordability unresolved. For prorating, tiers, caps, per-event rounding, discounts or other fees, use the offer's actual calculation instead.
+Confirm the dated terms first. A price “per 1,000” alone leaves the rounding rule unknown. Use this check only for a fixed base fee including a known allowance, then a fixed charge for **each started additional block** aggregated once per billing period. Check the same currency, tax treatment, unit and billing window against the buyer's budget. If terms are unclear, ask how a partial block is billed and keep affordability unresolved. For per-unit tiers see below. For prorating, caps, per-event rounding, additional discounts or other fees, use the offer's actual calculation.
 
 Subtract the allowance from period usage and floor the excess at zero. Divide the excess by the block size, round up to a whole block, multiply by the block price and add the base fee. If the base exceeds the budget, even zero usage is unaffordable. Otherwise divide the remaining budget by the block price, round down, multiply by the block size and add the allowance. Check this maximum and one unit beyond it.
 
@@ -82,6 +82,23 @@ For a local comparison, copy [the fictional input](../assets/usage.synthetic.jso
 In the example, 900 cents buys 1,000 monthly requests. Each additional block of 1,000 costs 600 cents. At a 2,000-cent budget, request 2,000 costs 1,500 cents in total and request 2,001 raises it to 2,100. A negative `remaining_minor` gives the shortfall. A null `maximum_affordable_units` means the base fee exceeds the budget. This estimate checks the declared terms only.
 
 The idea of making usage charges inspectable came from [Usage-Based Pricing](https://github.com/jonathimer/devmarketing-skills/blob/500b44b53220292879223a807ce0d349aafe2537/skills/usage-based-pricing/SKILL.md#L101-L130) (MIT). The boundary calculation and examples are original.
+
+#### Compare volume and graduated prices
+
+Ask what the first 100 units cost when usage reaches 101. A rate table alone may support two answers. Verify the billing period, minimum commitment and effective terms. If the rule is unknown, show both outcomes as conditional and leave the buying decision open.
+
+Copy [the synthetic tier example](../assets/tiers.synthetic.json) outside the package. Run [usage_budget.py](../scripts/usage_budget.py) once for each `billing_rule` below, keeping the other fields fixed. The fictional monthly plan charges USD 1 per request up to 100 and USD 0.80 above that, with no base fee and a USD 90 budget before tax.
+
+| Rule | Total at 100 | Total at 101 | Request counts within budget |
+|---|---:|---:|---|
+| `volume` applies the reached rate to all units | $100 | 101 × $0.80 = $80.80 | 0–90 or 101–112 |
+| `graduated` prices each unit in its own band | $100 | $100 + $0.80 = $100.80 | 0–90 |
+
+If usage can vary from 95 to 105, a volume quote at 105 fits while some lower quantities exceed the budget. Check the entire expected interval against `affordable_ranges`. Its endpoints (`from_units`, `through_units`) are inclusive. An empty list means no quantity fits. A null upper endpoint means no upper limit under the declared rates. Only the started-block report returns `maximum_affordable_units`.
+
+Use the same period, currency, tax basis, base fee and scenario fields as the block example. Replace all three block fields with 2–100 ordered `tiers`. Each has an inclusive `up_to` (strictly increasing positive whole units through 10⁹, then a required final `null`) and a nonnegative integer `unit_price_minor` up to 10¹². The base fee applies once even at zero usage. Use the actual billing system for minimum quantities, fractional rates, plan changes or fixed charges per tier.
+
+The distinction comes from [TerminalSkills](https://github.com/TerminalSkills/skills/blob/7e76370418c652bea0e656b351cdc1644b446fee/skills/pricing-strategy/SKILL.md#L96-L99) (Apache-2.0), checked against [Stripe's pricing examples](https://docs.stripe.com/subscriptions/pricing-models/tiered-pricing). See also [Firecrawl's billing qualifiers](https://github.com/firecrawl/web-agent/blob/cc73f9c834061917f3d8d320e1321a7e80d95883/agent-core/src/skills/definitions/pricing-tracker/SKILL.md#L39-L43) (MIT). The range calculation and examples are original.
 
 ### 4. Switch rehearsal
 

@@ -92,6 +92,20 @@ h3{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.2;margin:2
 .bill td{background:linear-gradient(90deg,#99e8bb44 var(--cost),transparent 0);padding-left:8px}
 .bill tr:last-child td{background-image:linear-gradient(90deg,#ff9b8844 var(--cost),transparent 0)}
 @media(prefers-reduced-motion:no-preference){#usage-cost[open] .bill{animation:enter .3s ease-out}}
+#tier-cost summary{min-height:44px}
+#tier-cost label{display:flex;justify-content:space-between;margin:14px 0 6px;font-weight:600}
+#tier-units{width:100%;height:44px;margin:0;accent-color:var(--glow);cursor:pointer}
+#tier-units:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+#tier-cost dl{margin:8px 0 12px;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+#tier-cost dt{font-weight:600}
+#tier-cost dd{margin:0 0 12px}
+#tier-cost strong{display:block;color:var(--glow)}
+#tier-cost strong.over{color:#ffb1a2}
+.tier-track{display:grid;grid-template-columns:91fr 10fr 12fr 8fr;position:relative;background:#ffffff40;height:8px;margin:9px 0}
+.tier-track i{background:var(--glow)}
+.tier-track i+i{grid-column:3}
+.tier-track::after{content:"";position:absolute;left:var(--position);top:-4px;height:16px;width:2px;background:white;box-shadow:0 0 0 1px var(--night);transform:translateX(-50%)}
+@media(prefers-reduced-motion:no-preference){.tier-track::after{transition:left .15s ease-out}}
 
 .row{gap:18px;border-bottom:1px solid #ffffff42;padding-bottom:15px}
 .copy{min-height:44px;color:var(--night);background:var(--glow);padding:10px 15px;font-size:15px;font-weight:600}
@@ -424,6 +438,26 @@ footer{font-size:14px;padding:28px 2px;gap:18px;flex-wrap:wrap}
 <p><span lang="en">2,000 requests fit. The next request puts you $1 over budget.</span><span lang="tr">2.000 istek bütçeye sığar. Bir sonraki istek bütçeyi 1 dolar aşar.</span></p>
 <a href="https://github.com/ufodia/demandweft/blob/main/skills/demandweft/references/mechanisms.md#check-the-cost-of-one-more-unit"><span lang="en">Check the calculation ↗</span><span lang="tr">Hesabı incele ↗</span></a>
 </details>
+<details class="setup" id="tier-cost">
+<summary><span lang="en">Can 101 requests cost less than 100?</span><span lang="tr">101 istek, 100 istekten daha ucuz olabilir mi?</span></summary>
+<p><span lang="en">Fictional monthly plan with a $90 USD budget before tax and no base fee. At 100 requests you pay $100. At 101 the rate drops from $1 to $0.80. Which requests get the discount?</span><span lang="tr">Bu kurgusal planda sabit ücret yok. Vergi öncesi aylık bütçe 90 ABD doları. 100 istek 100 dolar tutuyor. 101. istekte birim fiyat 1 dolardan 0,80 dolara düşüyor. İndirim hangi isteklere uygulanıyor?</span></p>
+<div id="tier-demo" hidden>
+<label for="tier-units"><span lang="en">Monthly requests</span><span lang="tr">Aylık istek sayısı</span><b id="tier-count" aria-hidden="true"></b></label>
+<input type="range" min="0" max="120" value="101" id="tier-units">
+<dl aria-live="polite" aria-atomic="true">
+<dt><span lang="en">Volume · all requests</span><span lang="tr">Hacim indirimi · tüm istekler</span></dt>
+<dd><strong id="tier-volume"></strong>
+<div class="tier-track" aria-hidden="true"><i></i><i></i></div>
+<span lang="en">Fits at 0–90 and 101–112 requests.</span><span lang="tr">0–90 ve 101–112 istek bütçeye sığar.</span></dd>
+<dt><span lang="en">Graduated · only requests above 100</span><span lang="tr">Kademeli indirim · yalnızca 100’ü aşan istekler</span></dt>
+<dd><strong id="tier-graduated"></strong>
+<div class="tier-track" aria-hidden="true"><i></i></div>
+<span lang="en">Fits at 0–90 requests only.</span><span lang="tr">Yalnızca 0–90 istek bütçeye sığar.</span></dd>
+</dl>
+</div>
+<p><span lang="en">At 101 requests, volume pricing costs $80.80 and graduated pricing costs $100.80. Check the billing rule before deciding.</span><span lang="tr">101 istek hacim indirimiyle 80,80 dolar, kademeli indirimle 100,80 dolar tutar. Karar vermeden önce hangi kuralın geçerli olduğunu doğrula.</span></p>
+<a href="https://github.com/ufodia/demandweft/blob/main/skills/demandweft/references/mechanisms.md#compare-volume-and-graduated-prices"><span lang="en">Compare pricing rules ↗</span><span lang="tr">Tarifeleri karşılaştır ↗</span></a>
+</details>
 </div>
 <div class="clip">
 <div class="row"><label class="host-picker">
@@ -472,8 +506,29 @@ choose('switch').addEventListener('click',()=>{
   if(bounds.bottom>innerHeight||bounds.top<0)panel.scrollIntoView({block:'start'})
 })
 choose('replay').addEventListener('click',()=>show(selected,true))
+const tierUnits=choose('tier-units')
+function showTiers(){
+  const units=tierUnits.valueAsNumber
+  const tr=page.lang==='tr'
+  const money=new Intl.NumberFormat(tr?'tr-TR':'en-US',{style:'currency',currency:'USD'})
+  function total(id,cents){
+    const over=cents>9000
+    const result=over?(tr?'Bütçeyi aşıyor':'Over budget'):(tr?'Bütçeye sığıyor':'Within budget')
+    choose(id).textContent=money.format(cents/100)+' · '+result
+    choose(id).classList.toggle('over',over)
+  }
+  choose('tier-count').textContent=units
+  // Each position on the bars represents one integer from 0 through 120.
+  choose('tier-demo').style.setProperty('--position',((units+.5)/121*100)+'%')
+  total('tier-volume',units*(units>100?80:100))
+  total('tier-graduated',Math.min(units,100)*100+Math.max(0,units-100)*80)
+  choose('tier-demo').hidden=false
+}
+tierUnits.addEventListener('input',showTiers)
+window.addEventListener('pageshow',showTiers)
 function language(code){
   page.lang=code
+  showTiers()
   choose('replay').setAttribute('aria-label',code==='tr'?'Görsel anlatımı tekrarla':'Replay illustration')
   choose('language').textContent=code==='tr'?'EN':'TR'
   choose('language').setAttribute('aria-label',code==='tr'?'Switch to English':'Türkçe göster')

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "data_kind": "synthetic",
+  "billing_rule": "volume",
+  "period": "month",
+  "currency": "USD",
+  "tax_basis": "before_tax",
+  "usage_unit": "request",
+  "base_minor": 0,
+  "tiers": [
+    {"up_to": 100, "unit_price_minor": 100},
+    {"up_to": null, "unit_price_minor": 80}
+  ],
+  "budget_minor": 9000,
+  "scenarios": [90, 91, 100, 101, 112, 113]
+}
