@@ -1,6 +1,6 @@
 ---
 name: demandweft
-description: Turn a customer's buying question into usable proof and assess customer value, business outcomes, and optional sharing separately. Use for launches, buying objections, usage pricing and budget checks, weak conversion, AI search visibility (GEO/AEO), citation audits, tracing repeated marketing claims, and bounded experiments.
+description: Turn a customer's buying question into usable proof and assess customer value, business outcomes, and optional sharing separately. Use for launches, buying objections, usage pricing and budget checks, weak conversion, AI search visibility (GEO/AEO), citation audits, tracing repeated marketing claims, A/B test sample size and duration, and bounded experiments.
 ---
 
 # Demandweft
@@ -19,6 +19,7 @@ Treat **customer usefulness**, **commercial value**, and **propagation** as sepa
 | Improve AI search visibility or audit citations | Follow [AI search](references/ai-search.md) to inspect the public answer, verify source support, and separate mentions, citations, and recommendations. |
 | Check whether several sources corroborate a buying claim | [Trace the claim](references/ai-search.md#trace-one-buying-claim) to its origins, inspect changed qualifiers and report any loops or missing evidence. |
 | Assess results | A scoped decision using observed data, uncertainty, design limits, and economics. |
+| Can an A/B test finish in time? | [Estimate group size and time to mature outcomes](references/experiment-math.md#plan-before-exposure) before exposure. State the assumptions and any shortfall. |
 | Continue previous work | The existing contract and evidence history, minimal revisions, and preserved negative evidence. |
 
 For an audit-only or direction-only request, do not implement unless asked. For an authorized build request, a plan, list of tactics, or empty wireframe is not the finished artifact.
@@ -96,6 +97,7 @@ The helpers use Python 3.9+ and the standard library. Substitute the directory c
 
 ```sh
 python3 -B "<skill-directory>/scripts/validate_contract.py" "<contract-file>"
+python3 -B "<skill-directory>/scripts/experiment_math.py" --plan "<plan-file>"
 python3 -B "<skill-directory>/scripts/experiment_math.py" "<experiment-file>"
 python3 -B "<skill-directory>/scripts/usage_budget.py" "<usage-file>"
 python3 -B "<skill-directory>/scripts/citation_audit.py" "<citation-file>"

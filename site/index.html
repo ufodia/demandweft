@@ -91,7 +91,10 @@ h3{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.2;margin:2
 .bill th:first-child{width:36%}
 .bill td{background:linear-gradient(90deg,#99e8bb44 var(--cost),transparent 0);padding-left:8px}
 .bill tr:last-child td{background-image:linear-gradient(90deg,#ff9b8844 var(--cost),transparent 0)}
-@media(prefers-reduced-motion:no-preference){#usage-cost[open] .bill{animation:enter .3s ease-out}}
+.pilot-days{display:grid;grid-template-columns:20fr 7fr;gap:3px;border-radius:6px;overflow:hidden;margin:14px 0 10px}
+.pilot-days b{padding:9px 0;text-align:center;color:#10261f;background:var(--glow);font-variant-numeric:tabular-nums}
+.pilot-days b+b{background:#baded5}
+@media(prefers-reduced-motion:no-preference){#usage-cost[open] .bill,#pilot[open] .pilot-days{animation:enter .3s ease-out}}
 #tier-cost summary{min-height:44px}
 #tier-cost label{display:flex;justify-content:space-between;margin:14px 0 6px;font-weight:600}
 #tier-units{width:100%;height:44px;margin:0;accent-color:var(--glow);cursor:pointer}
@@ -418,6 +421,13 @@ footer{font-size:14px;padding:28px 2px;gap:18px;flex-wrap:wrap}
 <h2><span lang="en">Use Demandweft</span><span lang="tr">Demandweft ile başla</span></h2>
 <p><span lang="en">Install the skill from the repository, then adapt this prompt to your own project.</span><span lang="tr">Beceriyi depodaki yönergelerle kur. Ardından bu isteği kendi projene uyarla.</span></p>
 <span lang="en"><a href="https://github.com/ufodia/demandweft#install">Installation guide ↗</a></span><span lang="tr"><a href="https://github.com/ufodia/demandweft#install">Kurulum kılavuzu ↗</a></span>
+<details class="setup" id="pilot">
+<summary><span lang="en">Can we finish an A/B test in 21 days?</span><span lang="tr">A/B testi 21 güne sığar mı?</span></summary>
+<p><span lang="en">In this fictional test, detecting a change from 10% to 12% at 80% power and a two-sided 5% significance level requires about 3,841 people per group.</span><span lang="tr">Bu örnekte %10’dan %12’ye çıkışı %80 güç ve çift yönlü %5 anlamlılık düzeyinde saptamak için grup başına yaklaşık 3.841 kişi gerekiyor.</span></p>
+<div class="pilot-days" aria-hidden="true"><b><span lang="en">20 days</span><span lang="tr">20 gün</span></b><b><span lang="en">7 days</span><span lang="tr">7 gün</span></b></div>
+<p><span lang="en">At 400 new participants a day across both groups, enrollment takes 20 days. Allow seven more days for the final outcomes. That makes 27 days, six beyond the deadline.</span><span lang="tr">İki gruba günde toplam 400 yeni kişi katılırsa kayıt 20 gün sürer. Son katılımcıların sonuçları için 7 gün daha gerekir. Toplam 27 gün, yani hedef süreden 6 gün fazla.</span></p>
+<a href="https://github.com/ufodia/demandweft/blob/main/skills/demandweft/references/experiment-math.md#plan-before-exposure"><span lang="en">Review the assumptions ↗</span><span lang="tr">Varsayımları incele ↗</span></a>
+</details>
 <details class="setup">
 <summary><span lang="en">Did buyers see the assigned version?</span><span lang="tr">Alıcılar kendilerine atanan sürümü gördü mü?</span></summary>
 <p><span lang="en">Imagine two groups of 1,000 buyers each. If 100 in each group see only the other version, the groups still look balanced. Check all 200 mismatches and keep outcomes in the original groups.</span><span lang="tr">Örneğin iki gruba 1.000’er alıcı atansın. Her gruptan 100 kişi yalnızca diğer sürümü görürse dağılım hâlâ dengeli görünür. Bu 200 uyuşmazlığı incele ve sonuçları ilk atanan gruplarda tut.</span></p>

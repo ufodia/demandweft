@@ -120,6 +120,16 @@ and needs-clarification outcomes. Keep correct routing separate from qualified
 attended appointments.
 ```
 
+**Can the experiment finish in three weeks?**
+
+The [fictional plan](skills/demandweft/assets/plan.synthetic.json) asks whether conversion could rise from 10% to 12%. At 80% power and a two-sided 5% significance level, the estimated sample is 3,841 people in each of two equal groups. With 400 eligible people joining daily across both groups, the 21-day window is **six days short**.
+
+| Enrollment | Final follow-up | Estimated time |
+|---:|---:|---:|
+| 20 days | 7 days | 27 days |
+
+Run [the planning check](skills/demandweft/references/experiment-math.md#plan-before-exposure) before exposure. These assumptions concern detection of a difference from zero. The business decision also depends on the size, uncertainty and cost of the effect.
+
 **Review an experiment**
 
 ```text
@@ -174,6 +184,7 @@ Run from the release root, the directory containing this README:
 
 ```powershell
 py -3 -B skills\demandweft\scripts\validate_contract.py skills\demandweft\assets\contract.example.json
+py -3 -B skills\demandweft\scripts\experiment_math.py --plan skills\demandweft\assets\plan.synthetic.json
 py -3 -B skills\demandweft\scripts\experiment_math.py skills\demandweft\assets\experiment.synthetic.json
 py -3 -B skills\demandweft\scripts\usage_budget.py skills\demandweft\assets\usage.synthetic.json
 py -3 -B skills\demandweft\scripts\usage_budget.py skills\demandweft\assets\tiers.synthetic.json
@@ -188,6 +199,7 @@ py -3 -B tools\verify_release.py
 
 ```sh
 python3 -B skills/demandweft/scripts/validate_contract.py skills/demandweft/assets/contract.example.json
+python3 -B skills/demandweft/scripts/experiment_math.py --plan skills/demandweft/assets/plan.synthetic.json
 python3 -B skills/demandweft/scripts/experiment_math.py skills/demandweft/assets/experiment.synthetic.json
 python3 -B skills/demandweft/scripts/usage_budget.py skills/demandweft/assets/usage.synthetic.json
 python3 -B skills/demandweft/scripts/usage_budget.py skills/demandweft/assets/tiers.synthetic.json

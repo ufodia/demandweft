@@ -12,6 +12,8 @@ Define denominators. People, sessions, invitations, opens, tasks, and orders are
 
 ## Before a pilot
 
+For two equal randomized groups with a fixed sample and one independent binary outcome per person, [check the proposed deadline](experiment-math.md#plan-before-exposure). Compare realistic daily enrollment with the full follow-up window. Record the assumed baseline and target before seeing outcomes. A sample sized to detect a difference from zero may be inadequate to establish a worthwhile return.
+
 Record the experience/offer version, audience, channel, hypothesis, one primary outcome, unit, eligibility, exclusions, follow-up window, comparison, and assignment method. State the smallest worthwhile improvement, planned sample or horizon, slow-outcome handling, guardrails, budget, and the rules for follow-up, revise/stop, and inconclusive results.
 
 Do not choose a new primary outcome after observing an unfavorable result. Treat material changes as a new version. Preserve negative and inconclusive evidence.

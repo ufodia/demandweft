@@ -36,6 +36,76 @@ def aligned_exposures(control_n=1000, treatment_n=1000):
     }
 
 
+class PlanningTests(unittest.TestCase):
+    def setUp(self):
+        self.fixture = Path(em.__file__).resolve().parents[1] / "assets/plan.synthetic.json"
+        self.plan = json.loads(self.fixture.read_text(encoding="utf-8"))
+
+    def test_calendar_preserves_outcome_maturity(self):
+        raw = self.fixture.read_bytes()
+        with tempfile.TemporaryDirectory() as outside:
+            command = [sys.executable, "-I", "-B", em.__file__, "--plan", str(self.fixture)]
+            result = json.loads(subprocess.check_output(command, cwd=outside))
+        self.assertEqual(raw, self.fixture.read_bytes())
+        self.assertEqual(result["assumptions"], self.plan)
+        self.assertEqual(result["mode"], "planning_only")
+        self.assertEqual(result["automatic_action"], "none")
+        self.assertEqual(result["target_absolute_lift"], 0.02)
+        self.assertEqual((result["minimum_per_arm"], result["total_people"]), (3841, 7682))
+        self.assertEqual((result["enrollment_days"], result["days_to_maturity"]), (20, 27))
+        self.assertEqual((result["deadline_check"], result["days_short"]), ("too_short", 6))
+        r = em.plan(dict(self.plan, deadline_days=27))
+        self.assertEqual((r["deadline_check"], r["days_short"]), ("fits_estimate", 0))
+
+    def test_r_manual_example_and_exact_division(self):
+        # R stats::power.prop.test(p1=.50,p2=.75,power=.90) gives 76.7 per arm.
+        r = em.plan(dict(self.plan, baseline_rate=0.5, target_rate=0.75,
+                         power=0.9, eligible_people_per_day=77, follow_up_days=0))
+        self.assertEqual((r["minimum_per_arm"], r["days_to_maturity"]), (77, 2))
+
+    def test_no_invented_capacity_or_power_for_sparse_data(self):
+        r = em.plan(dict(self.plan, eligible_people_per_day=None))
+        self.assertEqual(r["total_people"], 7682)
+        self.assertIsNone(r["days_to_maturity"])
+        self.assertIsNone(r["days_short"])
+        self.assertEqual(r["deadline_check"], "unknown")
+        r = em.plan(dict(self.plan, deadline_days=None))
+        self.assertEqual(r["days_to_maturity"], 27)
+        self.assertEqual(r["deadline_check"], "unknown")
+        for p, q, reason in [(0.0001, 0.05, "sparse_expected_counts"),
+                             (0.8, 0.999, "sparse_expected_counts"),
+                             (0.1, 0.10000001, "exceeds_supported_arm_size")]:
+            r = em.plan(dict(self.plan, baseline_rate=p, target_rate=q))
+            self.assertEqual((r["status"], r["reason"]), ("needs_review", reason))
+            self.assertIsNone(r["minimum_per_arm"])
+            self.assertIsNone(r["days_to_maturity"])
+
+    def test_exactly_ten_expected_failures_is_in_scope(self):
+        sample = dict(self.plan, baseline_rate=0.537, target_rate=0.8)
+        self.assertEqual(em.plan(sample)["minimum_per_arm"], 50)
+        self.assertEqual(em.plan(dict(sample, target_rate=0.80001))["reason"],
+                         "sparse_expected_counts")
+
+    def test_incompatible_inputs_stay_separate(self):
+        for field, value in (("baseline_rate", 0), ("target_rate", 1), ("target_rate", 0.1),
+                             ("target_rate", 0.09), ("power", True), ("power", 1),
+                             ("power", 0.5), ("power", math.nan), ("data_kind", "observed"),
+                             ("eligible_people_per_day", 0), ("follow_up_days", None),
+                             ("deadline_days", 2.5), ("design", "sequential"),
+                             ("successes", 40)):
+            with self.subTest(field=field, value=value), self.assertRaises(em.ValidationError):
+                em.plan(dict(self.plan, **{field: value}))
+        with self.assertRaises(em.ValidationError):
+            em.plan(valid_input())
+        with self.assertRaises(em.ValidationError):
+            em.analyze(self.plan)
+        for args in ([self.fixture], ["--plan", self.fixture.with_name("experiment.synthetic.json")]):
+            process = subprocess.run([sys.executable, "-I", "-B", em.__file__, *args],
+                                     capture_output=True)
+            self.assertEqual(process.returncode, 2)
+            self.assertEqual(json.loads(process.stdout)["error"]["type"], "validation_error")
+
+
 class ExposureTests(unittest.TestCase):
     def test_documented_synthetic_example_through_cli(self):
         skill = Path(em.__file__).resolve().parents[1]

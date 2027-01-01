@@ -2,6 +2,34 @@
 
 Run `python3 scripts/experiment_math.py /absolute/path/input.json` from the skill directory. On Windows with the Python launcher, use `py -3 scripts/experiment_math.py "C:\path with spaces\input.json"`. Python 3.9+ and the standard library are sufficient. The command reads one local UTF-8 JSON file (an optional leading UTF-8 BOM is accepted), performs no networking, changes no input, and prints deterministic JSON. Other encodings, including UTF-16, are rejected. Exit `0` means the input was analyzed, including inconclusive, blocked, or synthetic results. Exit `2` means validation failed; stdout still contains a JSON error. The tool never publishes, purchases, changes a campaign, or spends money.
 
+## Plan before exposure
+
+Can a 21-day pilot answer the question? In this [fictional plan](../assets/plan.synthetic.json), the assumed baseline is 10% and the target is 12%. A rise of **2 percentage points** means a relative increase of 20%. At 80% power the estimate is **3,841 people per arm**. At 400 new eligible people per day across both groups, enrollment takes 20 days. The last cohort needs seven more days of follow-up. **Day 27 is six days beyond the deadline.** Revisit the schedule or choose an exploratory pilot before exposing anyone. Preserve the follow-up window.
+
+Run from the installed skill directory with Python 3.9+.
+
+```sh
+python3 -I -B scripts/experiment_math.py --plan assets/plan.synthetic.json
+```
+
+Use the following fields in a separate planning file. The helper rejects observed outcomes in this mode. Do not estimate power from the results of a completed test.
+
+| Field | Required value |
+|---|---|
+| `schema_version`, `data_kind` | `1` and either `synthetic` or `assumptions`. Preserve the sources of the assumptions alongside the plan. |
+| `design` | `fixed_equal_independent_binary`. Two equal randomized groups, one fixed analysis and one binary outcome per independent person, without interference. |
+| `baseline_rate`, `target_rate` | Fractions with 0 < baseline < target < 1. Use a plausible improvement specified before exposure. |
+| `power` | Probability strictly between 0.5 and 1. Two-sided significance level is fixed at 0.05. |
+| `eligible_people_per_day` | New eligible assignees in both arms combined per day, as a positive integer. Use `null` when unknown. Visits and returning users do not add eligible people. |
+| `follow_up_days`, `deadline_days` | Whole days from assignment until the outcome matures (zero allowed), and total available days from first enrollment (positive or `null`). Counts are limited to one billion. |
+
+The estimate follows the normal approximation in [R's two-sample proportions power calculation](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/power.prop.test.html) with the default directional power convention. For baseline p, target q and midpoint m, take the square of
+`(z(.975) × √(2m(1−m)) + z(power) × √(p(1−p)+q(1−q))) / (q−p)` and round up once per group. Here z is the standard normal quantile. This uses a two-sided cutoff, counting rejection in the planned direction. It detects a difference **from zero**. It does not establish power for a lower interval bound above the business threshold or guarantee the later Wilson/Newcombe decision.
+
+The helper returns `needs_review` without a sample recommendation for fewer than ten expected successes or failures in either arm at the proposed size, or over one billion people per arm. This is a screening convention. Use a design-specific calculation for rare events, unequal groups, clusters, repeated looks or multiple outcomes. Missing traffic keeps enrollment time unknown. Missing deadlines keep the comparison unknown. Neither permits a launch. If traffic varies or allocations fluctuate, verify actual counts and complete follow-up in both arms.
+
+The feature was motivated by the [MIT-licensed A/B planning skill](https://github.com/sisodiabhumca/agent-skills/tree/9bb2efed59945c2d7a37a6a396aa9c3f390280d8/skills/ab-test-power-calculator). The calculation, validation and examples were developed independently.
+
 ## Input contract, version 1
 
 Every field below is required. `economics: null` explicitly means unknown economics. Set `expected_treatment_allocation: null` when no predeclared allocation is known; equal observed arm sizes do not establish an allocation plan. There are no implicit defaults. Unknown keys and duplicate JSON keys are rejected at every object level.
@@ -51,7 +79,7 @@ This example is invented and always returns `demo_only`. Never relabel a simulat
 | `horizon_status` | `complete`, `incomplete`, `unknown`; reaching a sample minimum alone does not complete an observation window |
 | `outcome_maturity` | `mature`, `immature`, `unknown`; all included people have completed the declared outcome window |
 | `data_quality` | `clear`, `issues`, `unknown`; separately inspect missing outcomes, exclusions, tracking failures, duplicated people, bots, and inconsistent definitions |
-| `minimum_per_arm` | Integer from 1 to 1,000,000,000, specified by the experiment's plan; the calculator does not invent a sector threshold or perform power planning |
+| `minimum_per_arm` | Integer from 1 to 1,000,000,000 fixed by the recorded plan before exposure. The results mode never recalculates this threshold. |
 | `expected_treatment_allocation` | Predeclared treatment fraction, from 0.000001 to 0.999999, or `null` when unknown; use the planned fraction, never infer it from the observed fraction. Unknown allocation blocks inferential labels |
 | `minimum_worthwhile_absolute_lift` | From 0 to 1; `0.02` means two percentage points, not a 2% relative increase; more successes must be beneficial |
 | `contribution_per_success` | Fixed common contribution per success, after relevant variable costs, from 0 to 1,000,000,000,000; revenue alone is insufficient |

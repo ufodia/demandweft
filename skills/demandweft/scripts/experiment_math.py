@@ -137,6 +137,56 @@ def parse_json(text):
         raise ValidationError("invalid JSON or excessive nesting") from exc
 
 
+def plan(data):
+    """Prospective two-sided difference from zero, equal fixed group sizes."""
+    object_keys(data, {"schema_version", "data_kind", "design", "baseline_rate",
+                       "target_rate", "power", "eligible_people_per_day",
+                       "follow_up_days", "deadline_days"}, "plan")
+    integer(data["schema_version"], 1, 1, "schema_version")
+    enum(data["data_kind"], ("assumptions", "synthetic"), "data_kind")
+    enum(data["design"], ("fixed_equal_independent_binary",), "design")
+    p, q, power = data["baseline_rate"], data["target_rate"], data["power"]
+    for field in ("baseline_rate", "target_rate", "power"):
+        number(data[field], 0, 1, field)
+    if not 0 < p < q < 1 or not 0.5 < power < 1:
+        raise ValidationError("require 0 < baseline_rate < target_rate < 1 and 0.5 < power < 1")
+    traffic, lag, deadline = (data[k] for k in
+                              ("eligible_people_per_day", "follow_up_days", "deadline_days"))
+    integer(lag, 0, MAX_COUNT, "follow_up_days")
+    for key in ("eligible_people_per_day", "deadline_days"):
+        if data[key] is not None:
+            integer(data[key], 1, MAX_COUNT, key)
+
+    # Normal approximation. Pooled variance under H0, separate rates under H1.
+    # Use the expected direction of rejection with the two-sided critical value.
+    mid, delta = (p + q) / 2, q - p
+    scale = (Z * math.sqrt(2 * mid * (1 - mid))
+             + NormalDist().inv_cdf(power) * math.sqrt(p * (1 - p) + q * (1 - q)))
+    report = {
+        "mode": "planning_only", "automatic_action": "none", "assumptions": dict(data),
+        "method": "two_sided_normal_equal_groups", "alpha": 0.05,
+        "null_absolute_lift": 0, "target_absolute_lift": float(f"{delta:.15g}"),
+        "status": "needs_review", "minimum_per_arm": None, "total_people": None,
+        "enrollment_days": None, "days_to_maturity": None, "deadline_check": "unknown",
+        "days_short": None,
+    }
+    if delta < scale / math.sqrt(MAX_COUNT):
+        return dict(report, reason="exceeds_supported_arm_size")
+    n = math.ceil((scale / delta) ** 2)
+    # A screening policy, not a guarantee of calibrated small-sample power.
+    # Compare rates to avoid losing the boundary in 50 * (1 - 0.8).
+    if p < 10 / n or q > (n - 10) / n:
+        return dict(report, reason="sparse_expected_counts")
+    report.update(status="approximate", minimum_per_arm=n, total_people=2 * n)
+    if traffic is not None:
+        days = (2 * n + traffic - 1) // traffic
+        report.update(enrollment_days=days, days_to_maturity=days + lag)
+        if deadline is not None:
+            short = max(0, days + lag - deadline)
+            report.update(days_short=short, deadline_check="too_short" if short else "fits_estimate")
+    return report
+
+
 def wilson(successes, n):
     """Two-sided 95% Wilson score limits, without continuity correction."""
     p, z2 = successes / n, Z * Z
@@ -331,16 +381,18 @@ def analyze(data):
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     try:
-        if len(args) != 1:
-            raise ValidationError("usage: python3 experiment_math.py INPUT.json")
-        path = Path(args[0])
+        planning = len(args) == 2 and args[0] == "--plan"
+        if not planning and (len(args) != 1 or args[0] == "--plan"):
+            raise ValidationError("usage: python3 experiment_math.py [--plan] INPUT.json")
+        path = Path(args[-1])
         if not path.is_file():
             raise ValidationError("input must be an existing regular file")
         with path.open("rb") as source:
             raw = source.read(MAX_INPUT_BYTES + 1)
         if len(raw) > MAX_INPUT_BYTES:
             raise ValidationError(f"input exceeds {MAX_INPUT_BYTES} bytes")
-        report = analyze(parse_json(raw.decode("utf-8-sig")))
+        data = parse_json(raw.decode("utf-8-sig"))
+        report = plan(data) if planning else analyze(data)
         output = json.dumps(report, allow_nan=False, sort_keys=True, indent=2)
     except (OSError, UnicodeError, ValueError, RecursionError, OverflowError) as exc:
         print(json.dumps({"error": {"type": "validation_error", "message": str(exc)}}, allow_nan=False))

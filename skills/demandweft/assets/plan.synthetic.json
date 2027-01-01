@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "data_kind": "synthetic",
+  "design": "fixed_equal_independent_binary",
+  "baseline_rate": 0.10,
+  "target_rate": 0.12,
+  "power": 0.80,
+  "eligible_people_per_day": 400,
+  "follow_up_days": 7,
+  "deadline_days": 21
+}
