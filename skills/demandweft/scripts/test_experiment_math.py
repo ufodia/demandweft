@@ -36,6 +36,65 @@ def aligned_exposures(control_n=1000, treatment_n=1000):
     }
 
 
+class FunnelTests(unittest.TestCase):
+    def setUp(self):
+        self.fixture = Path(em.__file__).resolve().parents[1] / "assets/funnel.synthetic.json"
+        self.data = json.loads(self.fixture.read_text(encoding="utf-8"))
+
+    def test_smallest_loss_can_have_the_largest_final_gain(self):
+        saved = copy.deepcopy(self.data)
+        r = em.funnel(self.data)
+        self.assertEqual(self.data, saved)
+        self.assertEqual((r["status"], r["automatic_action"]), ("demo_only", "none"))
+        self.assertEqual([s["lost"] for s in r["steps"]], [400, 300, 200])
+        self.assertEqual([s["recovered"] for s in r["steps"]], [40, 30, 20])
+        for actual, expected in zip(r["steps"], [20 / 3, 10, 20]):
+            self.assertAlmostEqual(actual["additional_final_outcomes"], expected)
+        self.assertEqual(r["highest_gain_steps"], [3])
+        self.assertEqual(em.funnel(dict(self.data, data_kind="observed"))["status"], "scenario_only")
+
+    def test_final_step_zero_recovery_and_exact_ties(self):
+        r = em.funnel(dict(self.data, counts=[5, 0]))
+        self.assertEqual(r["steps"][0]["downstream_rate"], 1)
+        self.assertEqual(r["steps"][0]["additional_final_outcomes"], 0.5)
+        self.assertEqual(r["highest_gain_steps"], [1])
+        self.assertEqual(em.funnel(dict(self.data, recovery_fraction=0))["highest_gain_steps"], [])
+        self.assertEqual(em.funnel(dict(self.data, counts=[8, 4, 2]))["highest_gain_steps"], [1, 2])
+        for counts in ([25, 15, 9], [36, 30, 25]):
+            self.assertEqual(em.funnel(dict(self.data, counts=counts))["highest_gain_steps"], [1, 2])
+        self.assertEqual(em.funnel(dict(self.data, counts=[8, 8]))["steps"][0]["lost"], 0)
+        r = em.funnel(dict(self.data, counts=[8, 4, 0]))
+        self.assertEqual(r["steps"][0]["additional_final_outcomes"], 0)
+        self.assertEqual(r["steps"][1]["additional_final_outcomes"], 0.4)
+
+    def test_invalid_cohorts_and_fraction_are_rejected(self):
+        invalid = [[], [1], [0, 0], [5, 0, 0], [5, -1], [5, 6], [5, 2.0],
+                   [5, True], [em.MAX_COUNT + 1, 1], [1] * 33, "5,4"]
+        for counts in invalid:
+            with self.subTest(counts=counts), self.assertRaises(em.ValidationError):
+                em.funnel(dict(self.data, counts=counts))
+        for recovery in (-0.1, 1.1, float("nan"), float("inf"), True, "0.1", None):
+            with self.subTest(recovery=recovery), self.assertRaises(em.ValidationError):
+                em.funnel(dict(self.data, recovery_fraction=recovery))
+        for field, value in (("schema_version", True), ("data_kind", "assumptions"),
+                             ("design", "open_cohort"), ("extra", 1)):
+            with self.subTest(field=field), self.assertRaises(em.ValidationError):
+                em.funnel(dict(self.data, **{field: value}))
+
+    def test_cli_isolated_and_mode_specific(self):
+        before = self.fixture.read_bytes()
+        command = [sys.executable, "-I", "-B", em.__file__, "--funnel", str(self.fixture)]
+        with tempfile.TemporaryDirectory() as outside:
+            r = json.loads(subprocess.check_output(command, cwd=outside))
+            self.assertEqual(r["highest_gain_steps"], [3])
+            for args in ([str(self.fixture)], ["--plan", str(self.fixture)],
+                         ["--funnel", str(self.fixture.with_name("plan.synthetic.json"))]):
+                failed = subprocess.run([*command[:4], *args], cwd=outside, capture_output=True)
+                self.assertEqual(failed.returncode, 2)
+                self.assertEqual(json.loads(failed.stdout)["error"]["type"], "validation_error")
+        self.assertEqual(self.fixture.read_bytes(), before)
+
+
 class PlanningTests(unittest.TestCase):
     def setUp(self):
         self.fixture = Path(em.__file__).resolve().parents[1] / "assets/plan.synthetic.json"

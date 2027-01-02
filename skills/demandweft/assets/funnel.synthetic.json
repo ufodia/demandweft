@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "data_kind": "synthetic",
+  "design": "closed_mature_ordered_cohort",
+  "counts": [1000, 600, 300, 100],
+  "recovery_fraction": 0.1
+}

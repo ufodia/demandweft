@@ -150,6 +150,12 @@ where the product was recommended, and which buyer question to fix first.
 Prepare a revised passage and a repeatable baseline for review.
 ```
 
+### Which step is worth fixing first?
+
+In a [fictional closed cohort](skills/demandweft/assets/funnel.synthetic.json), the flow falls from 1,000 people to 600, then 300, then 100. The first step loses 400 people and the last loses 200. If a repair recovers 10% of one step's losses and those people convert at the current downstream rate, the separate final gains are **6.67, 10 and 20**. The last step offers the largest gain under those assumptions.
+
+Run `python3 -I -B skills/demandweft/scripts/experiment_math.py --funnel skills/demandweft/assets/funnel.synthetic.json` to compare the scenarios locally. [Check cohort maturity, event quality, recovery assumptions, cost and capacity](skills/demandweft/references/instrumentation.md#compare-a-repair-by-final-outcomes) before choosing a repair. These are hypothetical gains and cannot be added together.
+
 ### How much will one more request cost?
 
 In this fictional plan, USD 9 covers 1,000 monthly requests. Starting each additional block of 1,000 costs USD 6. With a USD 20 budget before tax, **2,000 requests fit and 2,001 exceed the budget**.
@@ -231,7 +237,7 @@ For a Windows clone created before the repository pinned LF line endings, use a 
 
 ## Evidence boundaries
 
-Demandweft does not promise sales lift, profitable acquisition, or virality. A polished demo, passing tests, AI persona feedback, and share-button clicks are not market validation. The bundled math helper supports one narrow case: a two-arm independent binary comparison with declared assumptions; it is not designed for clustered, paired, sequential, multi-arm, or non-binary data. Read [its method and limits](skills/demandweft/references/experiment-math.md) before interpreting a result.
+Demandweft does not promise sales lift, profitable acquisition, or virality. A polished demo, passing tests, AI persona feedback, and share-button clicks are not market validation. The math helper's experiment analysis supports a two-arm independent binary comparison with declared assumptions. Its separate funnel mode compares hypothetical one-step repairs in a mature closed cohort. Neither method supports clustered, paired, sequential or multi-arm experiment inference. Read [the experiment method and limits](skills/demandweft/references/experiment-math.md) and [funnel assumptions](skills/demandweft/references/instrumentation.md#compare-a-repair-by-final-outcomes) before interpreting a result.
 
 Preparing an asset is separate from publishing it, contacting people, spending money, changing prices, collecting payments, or exposing an experiment. The skill produces reviewable work and states what remains pending. Use a platform's own workflow for live account operations.
 

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Offline two-arm Bernoulli analysis; declarations are never treated as audited facts."""
+"""Offline experiment arithmetic; declarations are never treated as audited facts."""
 from __future__ import annotations
 
 import json
 import math
 import re
 import sys
+from fractions import Fraction
 from pathlib import Path
 from statistics import NormalDist
 
@@ -198,6 +199,52 @@ def wilson(successes, n):
             1.0 if successes == n else min(1.0, center + radius)]
 
 
+def funnel(data):
+    """Compare one-step recovery scenarios for one mature closed cohort."""
+    object_keys(data, {"schema_version", "data_kind", "design", "counts",
+                       "recovery_fraction"}, "funnel")
+    integer(data["schema_version"], 1, 1, "schema_version")
+    enum(data["data_kind"], ("observed", "synthetic"), "data_kind")
+    enum(data["design"], ("closed_mature_ordered_cohort",), "design")
+    counts = data["counts"]
+    if type(counts) is not list or not 2 <= len(counts) <= 32:
+        raise ValidationError("counts must contain 2 to 32 ordered cohort counts")
+    for i, count in enumerate(counts):
+        integer(count, 0 if i == len(counts) - 1 else 1, MAX_COUNT, f"counts[{i}]")
+        if i and count > counts[i - 1]:
+            raise ValidationError("counts must not increase between steps")
+    recovery = data["recovery_fraction"]
+    number(recovery, 0, 1, "recovery_fraction")
+    rows, gains = [], []
+    for i, (entering, continuing) in enumerate(zip(counts, counts[1:]), 1):
+        lost = entering - continuing
+        # At the final transition a recovered unit is already a final outcome.
+        rate = Fraction(1) if i == len(counts) - 1 else Fraction(counts[-1], continuing)
+        recovered = lost * Fraction(str(recovery))
+        gain = recovered * rate
+        gains.append(gain)
+        rows.append({"step": i, "entering": entering, "continuing": continuing,
+                     "lost": lost, "recovered": float(recovered),
+                     "downstream_rate": float(rate),
+                     "additional_final_outcomes": float(gain)})
+    best = max(gains)
+    return {
+        "mode": "funnel_scenario", "data_kind": data["data_kind"],
+        "status": "demo_only" if data["data_kind"] == "synthetic" else "scenario_only",
+        "automatic_action": "none", "counts": list(counts),
+        "recovery_fraction": recovery, "steps": rows,
+        "highest_gain_steps": [i for i, gain in enumerate(gains, 1) if best > 0 and gain == best],
+        "limitations": [
+            "One fixed mature cohort with ordered steps and one count per unit at each step. No new entrants or repeats.",
+            "Each repair is a separate scenario; do not sum the gains across steps.",
+            "Recovered units are assumed to convert downstream at the current survivors' rate.",
+            "Tracking, ordering, maturity, costs, capacity and effects on other steps require separate review.",
+            "Zero observed outcomes cannot establish no opportunity. A recovered final-step unit is a final outcome.",
+            "The recovery fraction and gains are hypothetical and give no rollout permission.",
+        ],
+    }
+
+
 def newcombe(t_successes, t_n, c_successes, c_n):
     """Independent-sample Newcombe Wilson combination: treatment minus control.
 
@@ -381,9 +428,9 @@ def analyze(data):
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     try:
-        planning = len(args) == 2 and args[0] == "--plan"
-        if not planning and (len(args) != 1 or args[0] == "--plan"):
-            raise ValidationError("usage: python3 experiment_math.py [--plan] INPUT.json")
+        mode = args[0] if len(args) == 2 and args[0] in ("--plan", "--funnel") else None
+        if not mode and (len(args) != 1 or args[0].startswith("--")):
+            raise ValidationError("usage: python3 experiment_math.py [--plan | --funnel] INPUT.json")
         path = Path(args[-1])
         if not path.is_file():
             raise ValidationError("input must be an existing regular file")
@@ -392,7 +439,7 @@ def main(argv=None):
         if len(raw) > MAX_INPUT_BYTES:
             raise ValidationError(f"input exceeds {MAX_INPUT_BYTES} bytes")
         data = parse_json(raw.decode("utf-8-sig"))
-        report = plan(data) if planning else analyze(data)
+        report = plan(data) if mode == "--plan" else funnel(data) if mode == "--funnel" else analyze(data)
         output = json.dumps(report, allow_nan=False, sort_keys=True, indent=2)
     except (OSError, UnicodeError, ValueError, RecursionError, OverflowError) as exc:
         print(json.dumps({"error": {"type": "validation_error", "message": str(exc)}}, allow_nan=False))

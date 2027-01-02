@@ -61,6 +61,26 @@ Define a dated cohort of requests or accounts and deduplicate on that unit. Show
 
 In a synthetic cohort of three demo requests, all three have a direct booking visit. One buyer recalls a peer recommendation and is approaching renewal. Another recalls a podcast and recently lost access to an export. One supplies neither answer. Two requests qualify by the follow-up date, including the request whose discovery is unknown. Report direct booking visits as 3/3, discovery coverage as 2/3 with one unknown, and qualified requests as 2/3. The buying triggers can inform the next demo or copy review. [Corey Haines, B2B demo attribution](https://github.com/coreyhaines31/marketingskills/blob/6ac22b22b5d3a3b5719c0f4d1b02593e10f8983e/skills/attribution/references/demo-attribution.md)
 
+## Compare a repair by final outcomes
+
+When several steps lose people, compare one repair at a time on the same closed cohort after every included person's outcome window has finished. Count distinct people or accounts reaching each step in order, once per step, from the same initial group. Exclude midstream entrants and repeat events. Check missing events and identity changes before interpreting a loss.
+
+For a scenario, assume a fraction of the people lost at one step can be recovered. Multiply that recovered count by the share of current survivors who reach the final outcome. This assumes recovered people would behave like the current survivors downstream. They may differ, so use it to compare explicit hypotheses and vary the fraction and downstream rate when the evidence suggests different values. Keep each repair separate and review customer benefit, cost, capacity and guardrails before selecting one.
+
+In the [fictional closed cohort](../assets/funnel.synthetic.json), 1,000 people enter, then 600, 300 and 100 reach successive steps. Losses are 400, 300 and 200. Recovering an assumed 10% at one step gives the following scenarios.
+
+| Step | People recovered | Current downstream completion share | Additional final outcomes |
+|---|---:|---:|---:|
+| 1 | 40 | 100/600 | 6.67 |
+| 2 | 30 | 100/300 | 10 |
+| 3 | 20 | 100/100 | 20 |
+
+The smallest raw loss offers the largest final gain under these assumptions. The gains cannot be added together, and fractional outcomes describe the model, not observed people. At the final transition a recovered person already completes the outcome, so its downstream share is 1 even when nobody originally completed it. Zero final completions cannot establish that an earlier repair has no value.
+
+For an optional aggregate calculation, run `python3 -I -B scripts/experiment_math.py --funnel assets/funnel.synthetic.json` from the installed skill directory. Supply `schema_version: 1`, `data_kind: synthetic` or `observed`, `design: closed_mature_ordered_cohort`, ordered `counts` and a common `recovery_fraction` from 0 to 1. The helper accepts 2–32 counts up to one billion, requires positive counts before the final step, and rejects increasing counts. It returns separate `steps`, `highest_gain_steps` and an always hypothetical `demo_only` or `scenario_only` status. Declarations of cohort order and maturity still require inspection outside the calculator.
+
+The [MIT-licensed gstack product-funnel guide](https://github.com/garrytan/gstack/blob/08399616cd47d3b2dc39d0dbc7ff70a7e9925ba6/product-funnel/SKILL.md#3-find-the-biggest-problem) motivated this comparison. The calculation, validation and example were developed independently.
+
 ## Verify the observation path
 
 Before exposure, exercise one ordinary completion, a genuine non-fit, an incomplete or invalid attempt, and any enabled recipient route. Verify the event or record actually appears in the intended permitted destination and keeps its correct definition. Do not call a mock handler or console print a working production analytics connection.
